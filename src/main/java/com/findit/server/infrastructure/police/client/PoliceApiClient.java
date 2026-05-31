@@ -141,7 +141,8 @@ public class PoliceApiClient {
           jsonResponse.setHeader(header);
           // 아이템 리스트 추출
           List<PoliceApiLostItem> itemList = new ArrayList<>();
-          JsonNode itemsNode = respNode.path("body").path("items").path("item");
+          JsonNode itemsContainer = respNode.path("body").path("items");
+          JsonNode itemsNode = itemsContainer.has("item") ? itemsContainer.path("item") : itemsContainer;
           if (itemsNode.isArray()) {
             for (JsonNode itemNode : itemsNode) {
               try {
@@ -258,7 +259,8 @@ public class PoliceApiClient {
           jsonResponse.setHeader(header);
           // 아이템 리스트 추출
           List<PoliceApiFoundItem> itemList = new ArrayList<>();
-          JsonNode itemsNode = respNode.path("body").path("items").path("item");
+          JsonNode itemsContainer = respNode.path("body").path("items");
+          JsonNode itemsNode = itemsContainer.has("item") ? itemsContainer.path("item") : itemsContainer;
           if (itemsNode.isArray()) {
             for (JsonNode itemNode : itemsNode) {
               try {
