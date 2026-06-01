@@ -7,7 +7,7 @@
       branches: [ main ]
 
   env:
-    IMAGE_NAME: ghcr.io/ksyee/findit-server
+    IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/findit-server
     AWS_REGION: ${{ secrets.AWS_REGION }}
     PARAM_DB_URL: /findit/prod/datasource-url
     PARAM_DB_USERNAME: /findit/prod/datasource-username
