@@ -1,6 +1,6 @@
 # Oracle 서버 배포용 — findit-app(Spring) + 전용 findit-db(Postgres)
-# 사용: docker compose -f docker-compose.prod.yml up -d --build
-# 시크릿은 같은 디렉터리의 .env 에서 주입 (git 제외)
+# 사용: docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d
+# 이미지는 GHCR 에서 pull, 시크릿은 같은 디렉터리의 .env 에서 주입 (git 제외)
 # apiguard 등 기존 컨테이너와 격리: 전용 네트워크 + 8080 대신 호스트 8081 바인딩
 
 services:
@@ -22,10 +22,7 @@ services:
       retries: 5
 
   findit-app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: findit-server:latest
+    image: ghcr.io/devyoung-k/findit-server:${IMAGE_TAG:-latest}
     container_name: findit-app
     restart: unless-stopped
     depends_on:
