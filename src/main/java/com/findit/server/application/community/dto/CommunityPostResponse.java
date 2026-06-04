@@ -1,0 +1,34 @@
+package com.findit.server.application.community.dto;
+
+import com.findit.server.domain.community.CommunityPost;
+import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDateTime;
+
+@Schema(description = "커뮤니티 게시글")
+public record CommunityPostResponse(
+    @Schema(description = "게시글 ID(UUID)") String id,
+    @Schema(description = "제목") String title,
+    @Schema(description = "내용") String content,
+    @Schema(description = "태그") String tag,
+    @Schema(description = "작성자 ID") String authorId,
+    @Schema(description = "작성자 닉네임") String authorNickname,
+    @Schema(description = "작성 시각") LocalDateTime createdAt,
+    @Schema(description = "수정 시각") LocalDateTime updatedAt
+) {
+
+    public static CommunityPostResponse fromEntity(CommunityPost post) {
+        if (post == null) {
+            return null;
+        }
+        return new CommunityPostResponse(
+            post.getId(),
+            post.getTitle(),
+            post.getContent(),
+            post.getTag(),
+            post.getAuthorId(),
+            post.getAuthorNickname(),
+            post.getCreatedAt(),
+            post.getUpdatedAt()
+        );
+    }
+}

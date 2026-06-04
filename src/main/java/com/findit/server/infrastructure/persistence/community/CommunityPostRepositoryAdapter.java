@@ -1,0 +1,41 @@
+package com.findit.server.infrastructure.persistence.community;
+
+import com.findit.server.domain.community.CommunityPost;
+import com.findit.server.domain.community.CommunityPostRepository;
+import java.util.List;
+import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Repository;
+
+@Repository
+@RequiredArgsConstructor
+public class CommunityPostRepositoryAdapter implements CommunityPostRepository {
+
+    private final CommunityPostJpaRepository communityPostJpaRepository;
+
+    @Override
+    public Optional<CommunityPost> findById(String id) {
+        return communityPostJpaRepository.findById(id);
+    }
+
+    @Override
+    public List<CommunityPost> findRecent(Pageable pageable) {
+        return communityPostJpaRepository.findAllByOrderByCreatedAtDesc(pageable);
+    }
+
+    @Override
+    public List<CommunityPost> search(String keyword, Pageable pageable) {
+        return communityPostJpaRepository.search(keyword, pageable);
+    }
+
+    @Override
+    public CommunityPost save(CommunityPost post) {
+        return communityPostJpaRepository.save(post);
+    }
+
+    @Override
+    public void deleteById(String id) {
+        communityPostJpaRepository.deleteById(id);
+    }
+}

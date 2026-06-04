@@ -32,10 +32,10 @@ public interface LostItemJpaRepository extends JpaRepository<LostItem, String>, 
     
     void deleteByAtcId(String atcId);
     
-    @Query("SELECT l FROM LostItem l WHERE l.lstPlace LIKE %:keyword% OR l.lstPrdtNm LIKE %:keyword% OR l.lstSbjt LIKE %:keyword% OR l.prdtClNm LIKE %:keyword%")
+    @Query("SELECT l FROM LostItem l WHERE LOWER(l.lstPlace) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(l.lstPrdtNm) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(l.lstSbjt) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(l.prdtClNm) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     List<LostItem> searchByKeyword(@Param("keyword") String keyword);
-    
-    @Query("SELECT l FROM LostItem l WHERE l.lstPlace LIKE %:keyword% OR l.lstPrdtNm LIKE %:keyword% OR l.lstSbjt LIKE %:keyword% OR l.prdtClNm LIKE %:keyword%")
+
+    @Query("SELECT l FROM LostItem l WHERE LOWER(l.lstPlace) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(l.lstPrdtNm) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(l.lstSbjt) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(l.prdtClNm) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     Page<LostItem> searchByKeyword(@Param("keyword") String keyword, Pageable pageable);
     
     @Query("SELECT l FROM LostItem l WHERE l.prdtClNm = :itemType AND l.lstYmd >= :startYmd")

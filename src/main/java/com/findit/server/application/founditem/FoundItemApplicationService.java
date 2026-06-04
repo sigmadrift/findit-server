@@ -20,21 +20,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class FoundItemApplicationService {
 
     private final FoundItemRepository foundItemRepository;
-
-    @Transactional(readOnly = true)
-    public List<FoundItemDto> getAllFoundItems() {
-        return foundItemRepository.findAll(Sort.by(Sort.Direction.DESC, "atcId")).stream()
-            .map(FoundItemDto::fromEntity)
-            .collect(Collectors.toList());
-    }
 
     @Transactional(readOnly = true)
     public Page<FoundItemDto> getAllFoundItems(int page, int size) {
@@ -103,24 +94,10 @@ public class FoundItemApplicationService {
     }
 
     @Transactional(readOnly = true)
-    public List<FoundItemDto> findByItemType(String itemType) {
-        return foundItemRepository.findByPrdtClNm(itemType).stream()
-            .map(FoundItemDto::fromEntity)
-            .collect(Collectors.toList());
-    }
-
-    @Transactional(readOnly = true)
     public Page<FoundItemDto> findByItemType(String itemType, int page, int size) {
         Pageable pageable = pageOf(page, size);
         return foundItemRepository.findByPrdtClNm(itemType, pageable)
             .map(FoundItemDto::fromEntity);
-    }
-
-    @Transactional(readOnly = true)
-    public List<FoundItemDto> findByLocation(String location) {
-        return foundItemRepository.searchByKeyword(location).stream()
-            .map(FoundItemDto::fromEntity)
-            .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
@@ -131,26 +108,10 @@ public class FoundItemApplicationService {
     }
 
     @Transactional(readOnly = true)
-    public List<FoundItemDto> searchByKeyword(String keyword) {
-        return foundItemRepository.searchByKeyword(keyword).stream()
-            .map(FoundItemDto::fromEntity)
-            .collect(Collectors.toList());
-    }
-
-    @Transactional(readOnly = true)
     public Page<FoundItemDto> searchByKeyword(String keyword, int page, int size) {
         Pageable pageable = pageOf(page, size);
         return foundItemRepository.searchByKeyword(keyword, pageable)
             .map(FoundItemDto::fromEntity);
-    }
-
-    @Transactional(readOnly = true)
-    public List<FoundItemDto> findRecentFoundItems(String itemType, int days) {
-        LocalDateTime startDate = LocalDateTime.now().minusDays(days);
-        String startDateStr = startDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-        return foundItemRepository.findRecentFoundItemsByType(itemType, startDateStr).stream()
-            .map(FoundItemDto::fromEntity)
-            .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
@@ -165,7 +126,7 @@ public class FoundItemApplicationService {
     @Transactional(readOnly = true)
     public Page<FoundItemDto> findRecentFoundItems(String itemType, int days, int page, int size) {
         LocalDateTime startDate = LocalDateTime.now().minusDays(days);
-        String startDateStr = startDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        String startDateStr = startDate.format(DateTimeFormatter.BASIC_ISO_DATE);
         Pageable pageable = pageOf(page, size);
         return foundItemRepository.findRecentFoundItemsByType(itemType, startDateStr, pageable)
             .map(FoundItemDto::fromEntity);
