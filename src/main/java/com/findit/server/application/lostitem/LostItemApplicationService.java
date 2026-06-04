@@ -19,21 +19,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class LostItemApplicationService {
 
     private final LostItemRepository lostItemRepository;
-
-    @Transactional(readOnly = true)
-    public List<LostItemDto> getAllLostItems() {
-        return lostItemRepository.findAll(Sort.by(Sort.Direction.DESC, "atcId")).stream()
-            .map(LostItemDto::fromEntity)
-            .collect(Collectors.toList());
-    }
 
     @Transactional(readOnly = true)
     public Page<LostItemDto> getAllLostItems(int page, int size) {
@@ -97,13 +88,6 @@ public class LostItemApplicationService {
     }
 
     @Transactional(readOnly = true)
-    public List<LostItemDto> findByPrdtClNm(String prdtClNm) {
-        return lostItemRepository.findByPrdtClNm(prdtClNm).stream()
-            .map(LostItemDto::fromEntity)
-            .collect(Collectors.toList());
-    }
-
-    @Transactional(readOnly = true)
     public Page<LostItemDto> findByPrdtClNm(String prdtClNm, int page, int size) {
         Pageable pageable = pageOf(page, size);
         return lostItemRepository.findByPrdtClNm(prdtClNm, pageable)
@@ -127,26 +111,10 @@ public class LostItemApplicationService {
     }
 
     @Transactional(readOnly = true)
-    public List<LostItemDto> searchByKeyword(String keyword) {
-        return lostItemRepository.searchByKeyword(keyword).stream()
-            .map(LostItemDto::fromEntity)
-            .collect(Collectors.toList());
-    }
-
-    @Transactional(readOnly = true)
     public Page<LostItemDto> searchByKeyword(String keyword, int page, int size) {
         Pageable pageable = pageOf(page, size);
         return lostItemRepository.searchByKeyword(keyword, pageable)
             .map(LostItemDto::fromEntity);
-    }
-
-    @Transactional(readOnly = true)
-    public List<LostItemDto> findRecentLostItems(String prdtClNm, int days) {
-        LocalDateTime startDate = LocalDateTime.now().minusDays(days);
-        String startYmd = startDate.format(DateTimeFormatter.BASIC_ISO_DATE);
-        return lostItemRepository.findRecentLostItemsByType(prdtClNm, startYmd).stream()
-            .map(LostItemDto::fromEntity)
-            .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
