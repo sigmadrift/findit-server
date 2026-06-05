@@ -82,7 +82,7 @@
             key: ${{ secrets.SSH_KEY }}
             # timeout(기본 30s)은 세션 전체를 끊는다 → Spring+Flyway 첫 기동(40~90s)+헬스루프(120s)보다 길게.
             timeout: 600s
-            command_timeout: 30m
+            command_timeout: 15m
             script: |
               set -euo pipefail
 
@@ -140,24 +140,33 @@
               FRONTEND_BASE_URL=$FRONTEND_BASE_URL
               EOF
 
-              $DC -f docker-compose.prod.yml pull
-              $DC -f docker-compose.prod.yml up -d
+              # 각 단계에 timeout 래퍼 → 어떤 명령도 무한 대기(appleboy 타임아웃 시 로그 유실) 하지 못하게 한다.
+              echo ">>> [1/4] compose pull"
+              timeout 300 $DC -f docker-compose.prod.yml pull
+              echo ">>> [2/4] compose up -d"
+              timeout 180 $DC -f docker-compose.prod.yml up -d
+              echo ">>> [3/4] 컨테이너 상태"
+              $DC -f docker-compose.prod.yml ps
 
-              echo "Waiting for application to start..."
-              for i in {1..24}; do
+              echo ">>> [4/4] 헬스체크 (최대 120s; curl --max-time 으로 행 방지, 매 시도 HTTP 코드 출력)"
+              ok=0
+              for i in $(seq 1 24); do
                 sleep 5
-                if curl -s -f http://127.0.0.1:8081/actuator/health > /dev/null 2>&1; then
-                  echo "✅ Health check passed!"
-                  curl http://127.0.0.1:8081/actuator/health
-                  break
-                fi
-                if [ $i -eq 24 ]; then
-                  echo "❌ Health check failed after 120 seconds"
-                  $DC -f docker-compose.prod.yml ps
-                  $DC -f docker-compose.prod.yml logs --tail 50 findit-app || true
-                  exit 1
-                fi
-                echo "Attempt $i/24: Waiting for application to start..."
+                code=$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 3 --max-time 5 http://127.0.0.1:8081/actuator/health || echo "000")
+                echo "Attempt $i/24: HTTP $code"
+                if [ "$code" = "200" ]; then ok=1; break; fi
               done
 
+              if [ "$ok" != "1" ]; then
+                echo "❌ Health check 실패 — 진단 정보 덤프:"
+                $DC -f docker-compose.prod.yml ps || true
+                echo "----- findit-app logs (tail 120) -----"
+                $DC -f docker-compose.prod.yml logs --tail 120 findit-app 2>&1 || true
+                echo "----- findit-db logs (tail 20) -----"
+                $DC -f docker-compose.prod.yml logs --tail 20 findit-db 2>&1 || true
+                exit 1
+              fi
+
+              echo "✅ Health check passed!"
+              curl -s --max-time 5 http://127.0.0.1:8081/actuator/health; echo
               docker image prune -f
