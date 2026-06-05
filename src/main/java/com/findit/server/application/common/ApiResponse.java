@@ -1,32 +1,34 @@
 package com.findit.server.application.common;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
 
 @Schema(description = "API Response Format")
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ApiResponse<T> {
     @Schema(description = "Success status", example = "true")
     private boolean success;
-    
+
     @Schema(description = "Response message", example = "Success")
     private String message;
-    
+
     @Schema(description = "Response data")
     private T data;
-    
+
     @Schema(description = "Current page number", example = "0")
-    private int page;
-    
+    private Integer page;
+
     @Schema(description = "Page size", example = "20")
-    private int size;
-    
+    private Integer size;
+
     @Schema(description = "Total number of elements", example = "100")
-    private long totalElements;
-    
+    private Long totalElements;
+
     @Schema(description = "Total number of pages", example = "5")
-    private int totalPages;
+    private Integer totalPages;
     
     // Default constructor
     public ApiResponse() {
@@ -40,7 +42,7 @@ public class ApiResponse<T> {
     }
     
     // Constructor with pagination information
-    public ApiResponse(boolean success, String message, T data, int page, int size, long totalElements, int totalPages) {
+    public ApiResponse(boolean success, String message, T data, Integer page, Integer size, Long totalElements, Integer totalPages) {
         this.success = success;
         this.message = message;
         this.data = data;
@@ -49,62 +51,62 @@ public class ApiResponse<T> {
         this.totalElements = totalElements;
         this.totalPages = totalPages;
     }
-    
+
     // Getters
     public boolean isSuccess() {
         return success;
     }
-    
+
     public String getMessage() {
         return message;
     }
-    
+
     public T getData() {
         return data;
     }
-    
-    public int getPage() {
+
+    public Integer getPage() {
         return page;
     }
-    
-    public int getSize() {
+
+    public Integer getSize() {
         return size;
     }
-    
-    public long getTotalElements() {
+
+    public Long getTotalElements() {
         return totalElements;
     }
-    
-    public int getTotalPages() {
+
+    public Integer getTotalPages() {
         return totalPages;
     }
-    
+
     // Setters
     public void setSuccess(boolean success) {
         this.success = success;
     }
-    
+
     public void setMessage(String message) {
         this.message = message;
     }
-    
+
     public void setData(T data) {
         this.data = data;
     }
-    
-    public void setPage(int page) {
+
+    public void setPage(Integer page) {
         this.page = page;
     }
-    
-    public void setSize(int size) {
+
+    public void setSize(Integer size) {
         this.size = size;
     }
-    
-    public void setTotalElements(long totalElements) {
+
+    public void setTotalElements(Long totalElements) {
         this.totalElements = totalElements;
     }
-    
-    public void setTotalPages(int totalPages) {
+
+    public void setTotalPages(Integer totalPages) {
         this.totalPages = totalPages;
     }
     
@@ -117,42 +119,42 @@ public class ApiResponse<T> {
         private boolean success;
         private String message;
         private T data;
-        private int page;
-        private int size;
-        private long totalElements;
-        private int totalPages;
-        
+        private Integer page;
+        private Integer size;
+        private Long totalElements;
+        private Integer totalPages;
+
         public Builder<T> success(boolean success) {
             this.success = success;
             return this;
         }
-        
+
         public Builder<T> message(String message) {
             this.message = message;
             return this;
         }
-        
+
         public Builder<T> data(T data) {
             this.data = data;
             return this;
         }
-        
-        public Builder<T> page(int page) {
+
+        public Builder<T> page(Integer page) {
             this.page = page;
             return this;
         }
-        
-        public Builder<T> size(int size) {
+
+        public Builder<T> size(Integer size) {
             this.size = size;
             return this;
         }
-        
-        public Builder<T> totalElements(long totalElements) {
+
+        public Builder<T> totalElements(Long totalElements) {
             this.totalElements = totalElements;
             return this;
         }
-        
-        public Builder<T> totalPages(int totalPages) {
+
+        public Builder<T> totalPages(Integer totalPages) {
             this.totalPages = totalPages;
             return this;
         }

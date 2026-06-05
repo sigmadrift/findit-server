@@ -1,0 +1,50 @@
+package com.findit.server.application.community;
+
+import com.findit.server.application.community.dto.CommunityPostCreateRequest;
+import com.findit.server.application.community.dto.CommunityPostResponse;
+import com.findit.server.domain.community.CommunityPost;
+import com.findit.server.domain.community.CommunityPostRepository;
+import com.findit.server.exception.ResourceNotFoundException;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class CommunityApplicationService {
+
+    private final CommunityPostRepository communityPostRepository;
+
+    @Transactional(readOnly = true)
+    public List<CommunityPostResponse> getRecent(int limit) {
+        Pageable pageable = PageRequest.of(0, Math.max(1, Math.min(limit, 100)));
+        return communityPostRepository.findRecent(pageable).stream()
+            .map(CommunityPostResponse::fromEntity)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<CommunityPostResponse> search(String keyword, int limit) {
+        Pageable pageable = PageRequest.of(0, Math.max(1, Math.min(limit, 100)));
+        return communityPostRepository.search(keyword, pageable).stream()
+            .map(CommunityPostResponse::fromEntity)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public CommunityPostResponse getById(String id) {
+        CommunityPost post = communityPostRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("CommunityPost", "id", id));
+        return CommunityPostResponse.fromEntity(post);
+    }
+
+    @Transactional
+    public CommunityPostResponse create(String authorId, CommunityPostCreateRequest request) {
+        CommunityPost post = CommunityPost.create(
+            request.title(), request.content(), request.tag(), authorId, request.authorNickname());
+        return CommunityPostResponse.fromEntity(communityPostRepository.save(post));
+    }
+}

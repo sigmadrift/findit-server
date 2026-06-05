@@ -18,6 +18,17 @@ public class SecurityProperties {
         "/swagger-ui/**",
         "/v3/api-docs/**"
     ));
+    /**
+     * API 키 인증을 적용하지 않는 사용자 도메인 경로(JWT 기반). 이 경로들은 API 키 필터를 건너뛰고,
+     * 실제 접근 제어는 SecurityConfig 의 인가 규칙(JWT)이 담당한다.
+     */
+    private final List<String> jwtPaths = new ArrayList<>(List.of(
+        "/api/auth/**",
+        "/api/profiles/**",
+        "/api/community/**",
+        "/api/uploads/**",
+        "/uploads/**"
+    ));
 
     @PostConstruct
     void validate() {
@@ -55,5 +66,9 @@ public class SecurityProperties {
 
     public List<String> getPermitAll() {
         return permitAll;
+    }
+
+    public List<String> getJwtPaths() {
+        return jwtPaths;
     }
 }
