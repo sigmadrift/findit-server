@@ -80,6 +80,8 @@
             host: ${{ secrets.SSH_HOST }}
             username: ${{ secrets.SSH_USER }}
             key: ${{ secrets.SSH_KEY }}
+            # timeout(기본 30s)은 세션 전체를 끊는다 → Spring+Flyway 첫 기동(40~90s)+헬스루프(120s)보다 길게.
+            timeout: 600s
             command_timeout: 30m
             script: |
               set -euo pipefail
