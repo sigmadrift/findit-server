@@ -30,9 +30,16 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
         if (!securityProperties.isEnabled()) {
             return true;
         }
+        // CORS preflight 는 인증 대상이 아님
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            return true;
+        }
         String path = resolveRequestPath(request);
+        // 공개 경로 + 사용자 도메인(JWT) 경로는 API 키 필터 건너뜀
         return securityProperties.getPermitAll().stream()
-            .anyMatch(pattern -> pathMatcher.match(pattern, path));
+                .anyMatch(pattern -> pathMatcher.match(pattern, path))
+            || securityProperties.getJwtPaths().stream()
+                .anyMatch(pattern -> pathMatcher.match(pattern, path));
     }
 
     private String resolveRequestPath(HttpServletRequest request) {

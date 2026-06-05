@@ -1,0 +1,70 @@
+package com.findit.server.presentation.community;
+
+import com.findit.server.application.common.ApiResponse;
+import com.findit.server.application.community.CommunityApplicationService;
+import com.findit.server.application.community.dto.CommunityPostCreateRequest;
+import com.findit.server.application.community.dto.CommunityPostResponse;
+import com.findit.server.exception.UnauthorizedException;
+import io.micrometer.core.annotation.Timed;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/community")
+@RequiredArgsConstructor
+@Tag(name = "Community", description = "커뮤니티 API")
+@Validated
+@Timed(value = "api.community", description = "Community API timer")
+public class CommunityController {
+
+    private final CommunityApplicationService communityService;
+
+    @GetMapping("/recent")
+    @Operation(summary = "최근 게시글 목록", description = "최근 작성된 게시글을 조회합니다.")
+    public ResponseEntity<ApiResponse<List<CommunityPostResponse>>> getRecent(
+            @RequestParam(defaultValue = "10") @Min(1) @Max(100) int limit) {
+        return ResponseEntity.ok(ApiResponse.success(communityService.getRecent(limit)));
+    }
+
+    @GetMapping("/search")
+    @Operation(summary = "게시글 검색", description = "제목/내용/태그로 검색합니다.")
+    public ResponseEntity<ApiResponse<List<CommunityPostResponse>>> search(
+            @RequestParam String keyword,
+            @RequestParam(defaultValue = "50") @Min(1) @Max(100) int limit) {
+        return ResponseEntity.ok(ApiResponse.success(communityService.search(keyword, limit)));
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "게시글 상세", description = "ID로 게시글을 조회합니다.")
+    public ResponseEntity<ApiResponse<CommunityPostResponse>> getById(@PathVariable String id) {
+        return ResponseEntity.ok(ApiResponse.success(communityService.getById(id)));
+    }
+
+    @PostMapping
+    @Operation(summary = "게시글 작성", description = "로그인한 사용자가 게시글을 작성합니다.")
+    public ResponseEntity<ApiResponse<CommunityPostResponse>> create(
+            @AuthenticationPrincipal String userId,
+            @RequestBody @Valid CommunityPostCreateRequest request) {
+        if (userId == null) {
+            throw new UnauthorizedException("로그인이 필요합니다.");
+        }
+        CommunityPostResponse created = communityService.create(userId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("작성 성공", created));
+    }
+}
