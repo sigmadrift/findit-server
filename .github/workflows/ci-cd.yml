@@ -76,6 +76,45 @@
 
               cd ~/findit-server
 
+              # Docker Compose v2(플러그인)·v1(독립 바이너리) 자동 감지 — 'docker compose' 미설치 시 status 125(help 덤프) 방지.
+              # 둘 다 없으면(이 호스트의 과거 배포는 docker run 방식이라 compose 미설치) sudo 없이 사용자 cli-plugins 에 v2 자동 설치.
+              if docker compose version >/dev/null 2>&1; then
+                DC="docker compose"
+              elif command -v docker-compose >/dev/null 2>&1; then
+                DC="docker-compose"
+              else
+                echo "⚠️ docker compose 미설치 → compose v2 플러그인을 ~/.docker/cli-plugins 에 설치 시도(sudo 불필요)"
+                COMPOSE_VERSION=v2.29.7
+                case "$(uname -m)" in
+                  x86_64|amd64)  CARCH=x86_64 ;;
+                  aarch64|arm64) CARCH=aarch64 ;;
+                  *) echo "❌ 지원하지 않는 아키텍처: $(uname -m)" >&2; exit 1 ;;
+                esac
+                PLUGIN_DIR="$HOME/.docker/cli-plugins"
+                mkdir -p "$PLUGIN_DIR"
+                URL="https://github.com/docker/compose/releases/download/${COMPOSE_VERSION}/docker-compose-linux-${CARCH}"
+                if command -v curl >/dev/null 2>&1; then
+                  curl -fsSL "$URL" -o "$PLUGIN_DIR/docker-compose"
+                elif command -v wget >/dev/null 2>&1; then
+                  wget -qO "$PLUGIN_DIR/docker-compose" "$URL"
+                else
+                  echo "❌ curl·wget 둘 다 없어 compose 자동 설치 불가" >&2; exit 1
+                fi
+                chmod +x "$PLUGIN_DIR/docker-compose"
+                if docker compose version >/dev/null 2>&1; then
+                  DC="docker compose"
+                else
+                  echo "❌ compose 플러그인 설치 후에도 'docker compose' 인식 실패" >&2; exit 1
+                fi
+              fi
+              echo "compose 명령: $DC"
+
+              # 기동 필수 시크릿 검증 — 누락 시 120초 헬스체크 대기 없이 즉시 실패해 원인을 명확히 노출
+              if [ -z "${IMAGE_TAG:-}" ] || [ -z "${DB_PASSWORD:-}" ] || [ -z "${JWT_SECRET:-}" ] || [ -z "${FRONTEND_BASE_URL:-}" ]; then
+                echo "❌ 필수 시크릿(IMAGE_TAG/DB_PASSWORD/JWT_SECRET/FRONTEND_BASE_URL) 중 일부가 비어 있습니다. 리포 Settings > Secrets and variables > Actions에 추가하세요." >&2
+                exit 1
+              fi
+
               echo "$GHCR_PAT" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin
 
               umask 077
@@ -88,8 +127,8 @@
               FRONTEND_BASE_URL=$FRONTEND_BASE_URL
               EOF
 
-              docker compose -f docker-compose.prod.yml pull
-              docker compose -f docker-compose.prod.yml up -d
+              $DC -f docker-compose.prod.yml pull
+              $DC -f docker-compose.prod.yml up -d
 
               echo "Waiting for application to start..."
               for i in {1..24}; do
@@ -101,8 +140,8 @@
                 fi
                 if [ $i -eq 24 ]; then
                   echo "❌ Health check failed after 120 seconds"
-                  docker compose -f docker-compose.prod.yml ps
-                  docker compose -f docker-compose.prod.yml logs --tail 50 findit-app || true
+                  $DC -f docker-compose.prod.yml ps
+                  $DC -f docker-compose.prod.yml logs --tail 50 findit-app || true
                   exit 1
                 fi
                 echo "Attempt $i/24: Waiting for application to start..."
