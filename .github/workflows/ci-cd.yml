@@ -63,6 +63,16 @@
         JWT_SECRET: ${{ secrets.JWT_SECRET }}
         FRONTEND_BASE_URL: ${{ secrets.FRONTEND_BASE_URL }}
       steps:
+        - uses: actions/checkout@v4
+        # 호스트의 과거 배포는 docker run 방식이라 compose 파일이 없음 → 배포 전 호스트로 복사(레포가 단일 출처)
+        - name: Copy compose file to host
+          uses: appleboy/scp-action@v0.1.7
+          with:
+            host: ${{ secrets.SSH_HOST }}
+            username: ${{ secrets.SSH_USER }}
+            key: ${{ secrets.SSH_KEY }}
+            source: docker-compose.prod.yml
+            target: findit-server
         - name: SSH Deploy
           uses: appleboy/ssh-action@v1.0.3
           with:
@@ -74,6 +84,7 @@
             script: |
               set -euo pipefail
 
+              mkdir -p ~/findit-server
               cd ~/findit-server
 
               # Docker Compose v2(플러그인)·v1(독립 바이너리) 자동 감지 — 'docker compose' 미설치 시 status 125(help 덤프) 방지.
