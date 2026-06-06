@@ -31,6 +31,8 @@
         packages: write
       steps:
         - uses: actions/checkout@v4
+        # arm64 크로스 빌드용 QEMU 에뮬레이터 등록(멀티아치 빌드 필수)
+        - uses: docker/setup-qemu-action@v3
         - uses: docker/setup-buildx-action@v3
         - uses: docker/login-action@v3
           with:
@@ -40,6 +42,8 @@
         - uses: docker/build-push-action@v5
           with:
             context: .
+            # 운영 호스트(Oracle Ampere)는 arm64라 amd64 단일 이미지는 'no matching manifest'로 pull 불가 → 멀티아치 빌드.
+            platforms: linux/amd64,linux/arm64
             push: true
             tags: |
               ${{ env.IMAGE_NAME }}:${{ github.sha }}
@@ -72,7 +76,7 @@
             username: ${{ secrets.SSH_USER }}
             key: ${{ secrets.SSH_KEY }}
             source: docker-compose.prod.yml
-            target: findit-server
+            target: findit
         - name: SSH Deploy
           uses: appleboy/ssh-action@v1.0.3
           with:
@@ -86,8 +90,8 @@
             script: |
               set -euo pipefail
 
-              mkdir -p ~/findit-server
-              cd ~/findit-server
+              mkdir -p ~/findit
+              cd ~/findit
 
               # Docker Compose v2(플러그인)·v1(독립 바이너리) 자동 감지 — 'docker compose' 미설치 시 status 125(help 덤프) 방지.
               # 둘 다 없으면(이 호스트의 과거 배포는 docker run 방식이라 compose 미설치) sudo 없이 사용자 cli-plugins 에 v2 자동 설치.

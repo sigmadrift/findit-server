@@ -65,8 +65,13 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         Set<String> origins = new LinkedHashSet<>();
+        // app.frontend.base-url 은 콤마로 여러 origin 지정 가능(예: 운영 도메인 + vercel 도메인).
         if (StringUtils.hasText(frontendBaseUrl)) {
-            origins.add(stripTrailingSlash(frontendBaseUrl.trim()));
+            for (String origin : frontendBaseUrl.split(",")) {
+                if (StringUtils.hasText(origin)) {
+                    origins.add(stripTrailingSlash(origin.trim()));
+                }
+            }
         }
         origins.add("http://localhost:5173");
         origins.add("http://localhost:5174");
