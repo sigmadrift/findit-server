@@ -3,6 +3,7 @@ package com.findit.server.application.community;
 import com.findit.server.application.community.dto.CommunityPostCreateRequest;
 import com.findit.server.application.community.dto.CommunityPostResponse;
 import com.findit.server.application.community.dto.CommunityPostUpdateRequest;
+import com.findit.server.domain.community.CommunityLikeRepository;
 import com.findit.server.domain.community.CommunityPost;
 import com.findit.server.domain.community.CommunityPostRepository;
 import com.findit.server.exception.ForbiddenException;
@@ -21,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CommunityApplicationService {
 
     private final CommunityPostRepository communityPostRepository;
+    private final CommunityLikeRepository communityLikeRepository;
 
     @Transactional(readOnly = true)
     public List<CommunityPostResponse> getRecent(int limit) {
@@ -58,11 +60,15 @@ public class CommunityApplicationService {
             .map(CommunityPostResponse::fromEntity);
     }
 
+    /** 상세 조회. 좋아요 수 + (로그인 시) 내가 좋아요한 상태 포함. userId 는 게스트면 null. */
     @Transactional(readOnly = true)
-    public CommunityPostResponse getById(String id) {
+    public CommunityPostResponse getById(String id, String userId) {
         CommunityPost post = communityPostRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("CommunityPost", "id", id));
-        return CommunityPostResponse.fromEntity(post);
+        long likeCount = communityLikeRepository.countByPostId(id);
+        boolean liked = userId != null
+            && communityLikeRepository.existsByUserIdAndPostId(userId, id);
+        return CommunityPostResponse.fromEntity(post, likeCount, liked);
     }
 
     @Transactional

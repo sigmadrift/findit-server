@@ -99,6 +99,7 @@ public class SecurityConfig {
                 // 로그인 필요 (JWT)
                 .requestMatchers("/api/auth/me", "/api/auth/logout", "/api/auth/password").authenticated()
                 .requestMatchers("/api/uploads/**").authenticated()
+                .requestMatchers("/api/bookmarks/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/community/**").authenticated()
                 .requestMatchers(HttpMethod.PUT, "/api/community/**").authenticated()
                 .requestMatchers(HttpMethod.DELETE, "/api/community/**").authenticated()

@@ -3,7 +3,9 @@ package com.findit.server.presentation.community;
 import com.findit.server.application.common.ApiResponse;
 import com.findit.server.application.community.CommunityApplicationService;
 import com.findit.server.application.community.CommunityCommentApplicationService;
+import com.findit.server.application.community.CommunityLikeApplicationService;
 import com.findit.server.application.community.dto.CommentCreateRequest;
+import com.findit.server.application.community.dto.LikeResponse;
 import com.findit.server.application.community.dto.CommentResponse;
 import com.findit.server.application.community.dto.CommunityPostCreateRequest;
 import com.findit.server.application.community.dto.CommunityPostResponse;
@@ -43,6 +45,7 @@ public class CommunityController {
 
     private final CommunityApplicationService communityService;
     private final CommunityCommentApplicationService commentService;
+    private final CommunityLikeApplicationService likeService;
 
     @GetMapping
     @Operation(summary = "게시글 페이지 목록",
@@ -110,9 +113,11 @@ public class CommunityController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "게시글 상세", description = "ID로 게시글을 조회합니다.")
-    public ResponseEntity<ApiResponse<CommunityPostResponse>> getById(@PathVariable String id) {
-        return ResponseEntity.ok(ApiResponse.success(communityService.getById(id)));
+    @Operation(summary = "게시글 상세", description = "ID로 게시글을 조회합니다(좋아요 수/내 상태 포함).")
+    public ResponseEntity<ApiResponse<CommunityPostResponse>> getById(
+            @AuthenticationPrincipal String userId,
+            @PathVariable String id) {
+        return ResponseEntity.ok(ApiResponse.success(communityService.getById(id, userId)));
     }
 
     @PostMapping
@@ -182,5 +187,27 @@ public class CommunityController {
         }
         commentService.delete(userId, commentId);
         return ResponseEntity.ok(ApiResponse.success("삭제 성공", null));
+    }
+
+    @PostMapping("/{postId}/likes")
+    @Operation(summary = "좋아요", description = "게시글에 좋아요(공감)합니다.")
+    public ResponseEntity<ApiResponse<LikeResponse>> like(
+            @AuthenticationPrincipal String userId,
+            @PathVariable String postId) {
+        if (userId == null) {
+            throw new UnauthorizedException("로그인이 필요합니다.");
+        }
+        return ResponseEntity.ok(ApiResponse.success(likeService.like(userId, postId)));
+    }
+
+    @DeleteMapping("/{postId}/likes")
+    @Operation(summary = "좋아요 취소", description = "게시글 좋아요를 취소합니다.")
+    public ResponseEntity<ApiResponse<LikeResponse>> unlike(
+            @AuthenticationPrincipal String userId,
+            @PathVariable String postId) {
+        if (userId == null) {
+            throw new UnauthorizedException("로그인이 필요합니다.");
+        }
+        return ResponseEntity.ok(ApiResponse.success(likeService.unlike(userId, postId)));
     }
 }
