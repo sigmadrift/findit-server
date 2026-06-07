@@ -4,6 +4,7 @@ import com.findit.server.domain.founditem.FoundItem;
 import com.findit.server.domain.lostitem.LostItem;
 import com.findit.server.application.collection.founditem.FoundItemCollectionService;
 import com.findit.server.application.collection.lostitem.LostItemCollectionService;
+import com.findit.server.application.notification.NotificationApplicationService;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,18 +23,15 @@ public class SchedulingConfig {
   
   private final LostItemCollectionService lostItemService;
   private final FoundItemCollectionService foundItemService;
+  private final NotificationApplicationService notificationService;
   private final Logger logger = LoggerFactory.getLogger(SchedulingConfig.class);
-  
-  /*
-   * 생성자
-   *
-   * @param lostItemService  분실물 수집 서비스
-   * @param foundItemService 습득물 수집 서비스
-   */
+
   public SchedulingConfig(LostItemCollectionService lostItemService,
-    FoundItemCollectionService foundItemService) {
+    FoundItemCollectionService foundItemService,
+    NotificationApplicationService notificationService) {
     this.lostItemService = lostItemService;
     this.foundItemService = foundItemService;
+    this.notificationService = notificationService;
   }
   
   /**
@@ -51,6 +49,9 @@ public class SchedulingConfig {
       List<LostItem> lostSaved = lostItemService.collectAndSaveUniqueItems();
       List<FoundItem> foundSaved = foundItemService.collectAndSaveUniqueItems();
       logger.info("[스케줄] 저장 완료: 분실물 {}건, 습득물 {}건", lostSaved.size(), foundSaved.size());
+      // 신규 습득물 → 사용자 키워드 매칭 알림 생성
+      int notified = notificationService.generateForNewFoundItems(foundSaved);
+      logger.info("[스케줄] 키워드 알림 {}건 생성", notified);
     } catch (Exception e) {
       logger.error("[스케줄] 분실물/습득물 데이터 수집 중 오류: {}", e.getMessage(), e);
     }
