@@ -56,6 +56,10 @@ services:
     ports:
       - '127.0.0.1:8081:8080'
     networks: [findit-net]
+    # 업로드 파일(아바타·커뮤니티 이미지) 영속 — 배포(컨테이너 재생성)해도 유지.
+    # 이미지에서 /app/uploads 가 appuser 소유라 빈 볼륨 첫 마운트 시 소유권이 복사되어 쓰기 가능.
+    volumes:
+      - findit-uploads:/app/uploads
     # 런타임 이미지(temurin-jre)에 curl이 없어 Dockerfile HEALTHCHECK가 오탐할 수 있어 비활성화.
     # 상태는 호스트에서 curl http://127.0.0.1:8081/actuator/health 로 확인.
     healthcheck:
@@ -67,3 +71,4 @@ networks:
 
 volumes:
   findit-db-data:
+  findit-uploads:
