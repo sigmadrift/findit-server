@@ -48,6 +48,16 @@ public class CommunityApplicationService {
             .map(CommunityPostResponse::fromEntity);
     }
 
+    /** 내가 쓴 글(작성자별 페이지, 최신순). */
+    @Transactional(readOnly = true)
+    public Page<CommunityPostResponse> getMyPosts(String authorId, int page, int size) {
+        int p = Math.max(0, page);
+        int s = Math.clamp(size, 1, 100);
+        Pageable pageable = PageRequest.of(p, s, Sort.by(Sort.Direction.DESC, "createdAt"));
+        return communityPostRepository.findByAuthor(authorId, pageable)
+            .map(CommunityPostResponse::fromEntity);
+    }
+
     @Transactional(readOnly = true)
     public CommunityPostResponse getById(String id) {
         CommunityPost post = communityPostRepository.findById(id)

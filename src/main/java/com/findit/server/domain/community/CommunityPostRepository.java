@@ -14,6 +14,9 @@ public interface CommunityPostRepository {
     /** 페이지 조회. tag 가 null/빈값이면 전체, 아니면 해당 태그만. */
     Page<CommunityPost> findPage(String tag, Pageable pageable);
 
+    /** 작성자별 페이지 조회(내 글). */
+    Page<CommunityPost> findByAuthor(String authorId, Pageable pageable);
+
     List<CommunityPost> search(String keyword, Pageable pageable);
 
     CommunityPost save(CommunityPost post);
