@@ -17,6 +17,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -41,6 +42,25 @@ public class CommunityController {
 
     private final CommunityApplicationService communityService;
     private final CommunityCommentApplicationService commentService;
+
+    @GetMapping
+    @Operation(summary = "게시글 페이지 목록",
+        description = "페이지네이션 목록. tag 로 카테고리 필터, size 로 페이지당 개수(20/50 등).")
+    public ResponseEntity<ApiResponse<List<CommunityPostResponse>>> list(
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
+            @RequestParam(required = false) String tag) {
+        Page<CommunityPostResponse> result = communityService.getPage(tag, page, size);
+        return ResponseEntity.ok(ApiResponse.<List<CommunityPostResponse>>builder()
+            .success(true)
+            .message("OK")
+            .data(result.getContent())
+            .page(result.getNumber())
+            .size(result.getSize())
+            .totalElements(result.getTotalElements())
+            .totalPages(result.getTotalPages())
+            .build());
+    }
 
     @GetMapping("/recent")
     @Operation(summary = "최근 게시글 목록", description = "최근 작성된 게시글을 조회합니다.")

@@ -3,6 +3,7 @@ package com.findit.server.application.community.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 
 @Schema(description = "커뮤니티 게시글 작성 요청")
 public record CommunityPostCreateRequest(
@@ -21,6 +22,10 @@ public record CommunityPostCreateRequest(
 
     @Schema(description = "작성자 닉네임")
     @Size(max = 100)
-    String authorNickname
+    String authorNickname,
+
+    @Schema(description = "첨부 이미지 공개 URL 목록")
+    @Size(max = 10, message = "이미지는 최대 10장까지 첨부할 수 있습니다")
+    List<String> imageUrls
 ) {
 }
