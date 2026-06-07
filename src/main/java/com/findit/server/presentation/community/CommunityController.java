@@ -8,6 +8,7 @@ import com.findit.server.application.community.dto.CommentResponse;
 import com.findit.server.application.community.dto.CommunityPostCreateRequest;
 import com.findit.server.application.community.dto.CommunityPostResponse;
 import com.findit.server.application.community.dto.CommunityPostUpdateRequest;
+import com.findit.server.application.community.dto.MyCommentResponse;
 import com.findit.server.exception.UnauthorizedException;
 import io.micrometer.core.annotation.Timed;
 import io.swagger.v3.oas.annotations.Operation;
@@ -67,6 +68,37 @@ public class CommunityController {
     public ResponseEntity<ApiResponse<List<CommunityPostResponse>>> getRecent(
             @RequestParam(defaultValue = "10") @Min(1) @Max(100) int limit) {
         return ResponseEntity.ok(ApiResponse.success(communityService.getRecent(limit)));
+    }
+
+    @GetMapping("/me/posts")
+    @Operation(summary = "내가 쓴 글", description = "로그인 사용자가 작성한 글을 최신순 페이지로 조회합니다.")
+    public ResponseEntity<ApiResponse<List<CommunityPostResponse>>> myPosts(
+            @AuthenticationPrincipal String userId,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+        if (userId == null) {
+            throw new UnauthorizedException("로그인이 필요합니다.");
+        }
+        Page<CommunityPostResponse> result = communityService.getMyPosts(userId, page, size);
+        return ResponseEntity.ok(ApiResponse.<List<CommunityPostResponse>>builder()
+            .success(true)
+            .message("OK")
+            .data(result.getContent())
+            .page(result.getNumber())
+            .size(result.getSize())
+            .totalElements(result.getTotalElements())
+            .totalPages(result.getTotalPages())
+            .build());
+    }
+
+    @GetMapping("/me/comments")
+    @Operation(summary = "내가 쓴 댓글", description = "로그인 사용자가 작성한 댓글을 최신순(원문 제목 포함)으로 조회합니다.")
+    public ResponseEntity<ApiResponse<List<MyCommentResponse>>> myComments(
+            @AuthenticationPrincipal String userId) {
+        if (userId == null) {
+            throw new UnauthorizedException("로그인이 필요합니다.");
+        }
+        return ResponseEntity.ok(ApiResponse.success(commentService.getMyComments(userId)));
     }
 
     @GetMapping("/search")
