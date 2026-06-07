@@ -27,6 +27,7 @@ public class SecurityProperties {
         "/api/profiles/**",
         "/api/community/**",
         "/api/uploads/**",
+        "/api/bookmarks/**",
         "/uploads/**"
     ));
 
