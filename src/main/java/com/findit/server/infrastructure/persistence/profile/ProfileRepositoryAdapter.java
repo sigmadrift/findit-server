@@ -2,6 +2,7 @@ package com.findit.server.infrastructure.persistence.profile;
 
 import com.findit.server.domain.profile.Profile;
 import com.findit.server.domain.profile.ProfileRepository;
+import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
@@ -20,6 +21,11 @@ public class ProfileRepositoryAdapter implements ProfileRepository {
     @Override
     public Optional<Profile> findByNickname(String nickname) {
         return profileJpaRepository.findByNickname(nickname);
+    }
+
+    @Override
+    public List<Profile> findAllWithKeywords() {
+        return profileJpaRepository.findAllWithKeywords();
     }
 
     @Override
