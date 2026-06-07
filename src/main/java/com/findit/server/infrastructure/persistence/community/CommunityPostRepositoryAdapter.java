@@ -39,6 +39,11 @@ public class CommunityPostRepositoryAdapter implements CommunityPostRepository {
     }
 
     @Override
+    public Page<CommunityPost> findByAuthor(String authorId, Pageable pageable) {
+        return communityPostJpaRepository.findByAuthorId(authorId, pageable);
+    }
+
+    @Override
     public CommunityPost save(CommunityPost post) {
         return communityPostJpaRepository.save(post);
     }

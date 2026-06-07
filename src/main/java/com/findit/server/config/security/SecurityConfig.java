@@ -92,6 +92,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST,
                     "/api/auth/signup", "/api/auth/login", "/api/auth/refresh",
                     "/api/auth/request-password-reset", "/api/auth/reset-password").permitAll()
+                // 내 글/내 댓글은 인증 필요 (공개 GET 규칙보다 먼저)
+                .requestMatchers(HttpMethod.GET, "/api/community/me/**").authenticated()
                 // 공개 조회 (프로필/커뮤니티 GET)
                 .requestMatchers(HttpMethod.GET, "/api/profiles/**", "/api/community/**").permitAll()
                 // 로그인 필요 (JWT)
