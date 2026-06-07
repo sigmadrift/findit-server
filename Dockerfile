@@ -26,8 +26,13 @@ WORKDIR /app
 # 빌드 단계에서 생성된 JAR 복사
 COPY --from=builder /app/build/libs/*.jar app.jar
 
-# 비root 사용자로 실행 (보안)
-RUN useradd -m appuser
+# 비root 사용자로 실행 (보안). 업로드 디렉터리를 미리 만들고 소유권을 넘겨
+# appuser 가 쓸 수 있게 한다(없으면 /app(root)에 못 써서 업로드가 400 실패).
+# 빈 named volume 을 /app/uploads 에 마운트하면 이 디렉터리의 소유권(appuser)이
+# 볼륨에 복사되어 영속 + 쓰기 가능해진다.
+RUN useradd -m appuser \
+ && mkdir -p /app/uploads \
+ && chown -R appuser:appuser /app/uploads
 USER appuser
 
 # 포트 노출

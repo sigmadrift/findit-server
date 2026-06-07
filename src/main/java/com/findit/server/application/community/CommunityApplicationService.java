@@ -24,7 +24,7 @@ public class CommunityApplicationService {
 
     @Transactional(readOnly = true)
     public List<CommunityPostResponse> getRecent(int limit) {
-        Pageable pageable = PageRequest.of(0, Math.max(1, Math.min(limit, 100)));
+        Pageable pageable = PageRequest.of(0, Math.clamp(limit, 1, 100));
         return communityPostRepository.findRecent(pageable).stream()
             .map(CommunityPostResponse::fromEntity)
             .toList();
@@ -32,7 +32,7 @@ public class CommunityApplicationService {
 
     @Transactional(readOnly = true)
     public List<CommunityPostResponse> search(String keyword, int limit) {
-        Pageable pageable = PageRequest.of(0, Math.max(1, Math.min(limit, 100)));
+        Pageable pageable = PageRequest.of(0, Math.clamp(limit, 1, 100));
         return communityPostRepository.search(keyword, pageable).stream()
             .map(CommunityPostResponse::fromEntity)
             .toList();
@@ -42,7 +42,7 @@ public class CommunityApplicationService {
     @Transactional(readOnly = true)
     public Page<CommunityPostResponse> getPage(String tag, int page, int size) {
         int p = Math.max(0, page);
-        int s = Math.max(1, Math.min(size, 100));
+        int s = Math.clamp(size, 1, 100);
         Pageable pageable = PageRequest.of(p, s, Sort.by(Sort.Direction.DESC, "createdAt"));
         return communityPostRepository.findPage(tag, pageable)
             .map(CommunityPostResponse::fromEntity);
