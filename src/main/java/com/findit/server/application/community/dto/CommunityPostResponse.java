@@ -14,11 +14,18 @@ public record CommunityPostResponse(
     @Schema(description = "작성자 ID") String authorId,
     @Schema(description = "작성자 닉네임") String authorNickname,
     @Schema(description = "첨부 이미지 URL 목록") List<String> imageUrls,
+    @Schema(description = "좋아요 수") long likeCount,
+    @Schema(description = "내가 좋아요한 상태") boolean liked,
     @Schema(description = "작성 시각") LocalDateTime createdAt,
     @Schema(description = "수정 시각") LocalDateTime updatedAt
 ) {
 
     public static CommunityPostResponse fromEntity(CommunityPost post) {
+        return fromEntity(post, 0L, false);
+    }
+
+    public static CommunityPostResponse fromEntity(CommunityPost post, long likeCount,
+                                                   boolean liked) {
         if (post == null) {
             return null;
         }
@@ -30,6 +37,8 @@ public record CommunityPostResponse(
             post.getAuthorId(),
             post.getAuthorNickname(),
             post.getImageUrls(),
+            likeCount,
+            liked,
             post.getCreatedAt(),
             post.getUpdatedAt()
         );
