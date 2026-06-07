@@ -33,10 +33,23 @@ public class LocalFileStorageService {
      * @return 공개 URL (예: /uploads/avatars/{userId}/{uuid}.png)
      */
     public String storeAvatar(String userId, MultipartFile file) {
+        return store("avatars", userId, file);
+    }
+
+    /**
+     * 커뮤니티 게시글 이미지를 저장하고 공개 URL을 반환한다.
+     *
+     * @return 공개 URL (예: /uploads/community/{userId}/{uuid}.png)
+     */
+    public String storeCommunityImage(String userId, MultipartFile file) {
+        return store("community", userId, file);
+    }
+
+    private String store(String category, String userId, MultipartFile file) {
         validate(file);
         String ext = resolveExtension(file.getOriginalFilename());
         String filename = UUID.randomUUID() + "." + ext;
-        String relativePath = "avatars/" + userId + "/" + filename;
+        String relativePath = category + "/" + userId + "/" + filename;
 
         try {
             Path target = Paths.get(properties.getDir()).resolve(relativePath).normalize();

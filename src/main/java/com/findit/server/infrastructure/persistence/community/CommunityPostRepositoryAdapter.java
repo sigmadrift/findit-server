@@ -5,8 +5,10 @@ import com.findit.server.domain.community.CommunityPostRepository;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.StringUtils;
 
 @Repository
 @RequiredArgsConstructor
@@ -27,6 +29,13 @@ public class CommunityPostRepositoryAdapter implements CommunityPostRepository {
     @Override
     public List<CommunityPost> search(String keyword, Pageable pageable) {
         return communityPostJpaRepository.search(keyword, pageable);
+    }
+
+    @Override
+    public Page<CommunityPost> findPage(String tag, Pageable pageable) {
+        return StringUtils.hasText(tag)
+            ? communityPostJpaRepository.findByTag(tag.trim(), pageable)
+            : communityPostJpaRepository.findAll(pageable);
     }
 
     @Override

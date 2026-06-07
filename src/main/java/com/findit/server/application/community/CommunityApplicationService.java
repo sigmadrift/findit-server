@@ -9,8 +9,10 @@ import com.findit.server.exception.ForbiddenException;
 import com.findit.server.exception.ResourceNotFoundException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +38,16 @@ public class CommunityApplicationService {
             .toList();
     }
 
+    /** 페이지 조회. tag 가 null/빈값이면 전체, 아니면 해당 태그만. 최신순. */
+    @Transactional(readOnly = true)
+    public Page<CommunityPostResponse> getPage(String tag, int page, int size) {
+        int p = Math.max(0, page);
+        int s = Math.max(1, Math.min(size, 100));
+        Pageable pageable = PageRequest.of(p, s, Sort.by(Sort.Direction.DESC, "createdAt"));
+        return communityPostRepository.findPage(tag, pageable)
+            .map(CommunityPostResponse::fromEntity);
+    }
+
     @Transactional(readOnly = true)
     public CommunityPostResponse getById(String id) {
         CommunityPost post = communityPostRepository.findById(id)
@@ -46,7 +58,8 @@ public class CommunityApplicationService {
     @Transactional
     public CommunityPostResponse create(String authorId, CommunityPostCreateRequest request) {
         CommunityPost post = CommunityPost.create(
-            request.title(), request.content(), request.tag(), authorId, request.authorNickname());
+            request.title(), request.content(), request.tag(), authorId,
+            request.authorNickname(), request.imageUrls());
         return CommunityPostResponse.fromEntity(communityPostRepository.save(post));
     }
 
@@ -58,7 +71,7 @@ public class CommunityApplicationService {
         if (!post.isAuthor(userId)) {
             throw new ForbiddenException("본인이 작성한 글만 수정할 수 있습니다.");
         }
-        post.update(request.title(), request.content(), request.tag());
+        post.update(request.title(), request.content(), request.tag(), request.imageUrls());
         return CommunityPostResponse.fromEntity(communityPostRepository.save(post));
     }
 
