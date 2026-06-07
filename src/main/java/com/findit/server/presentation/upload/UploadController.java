@@ -35,4 +35,14 @@ public class UploadController {
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(ApiResponse.success("업로드 성공", new UploadResponse(url)));
     }
+
+    @PostMapping(value = "/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "이미지 업로드", description = "커뮤니티 게시글용 이미지를 업로드하고 공개 URL을 반환합니다.")
+    public ResponseEntity<ApiResponse<UploadResponse>> uploadImage(
+            @AuthenticationPrincipal String userId,
+            @RequestParam("file") MultipartFile file) {
+        String url = fileStorageService.storeCommunityImage(userId, file);
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(ApiResponse.success("업로드 성공", new UploadResponse(url)));
+    }
 }

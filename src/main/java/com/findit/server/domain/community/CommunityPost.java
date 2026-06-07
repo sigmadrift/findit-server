@@ -3,10 +3,13 @@ package com.findit.server.domain.community;
 import jakarta.persistence.Access;
 import jakarta.persistence.AccessType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -38,6 +41,10 @@ public class CommunityPost {
     @Column(name = "author_nickname", length = 100)
     private String authorNickname;
 
+    @Convert(converter = StringListConverter.class)
+    @Column(name = "image_urls", columnDefinition = "TEXT")
+    private List<String> imageUrls = new ArrayList<>();
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -51,17 +58,19 @@ public class CommunityPost {
     }
 
     private CommunityPost(String id, String title, String content, String tag,
-                          String authorId, String authorNickname) {
+                          String authorId, String authorNickname, List<String> imageUrls) {
         this.id = id;
         this.title = title;
         this.content = content;
         this.tag = tag;
         this.authorId = authorId;
         this.authorNickname = authorNickname;
+        this.imageUrls = normalizeImages(imageUrls);
     }
 
     public static CommunityPost create(String title, String content, String tag,
-                                       String authorId, String authorNickname) {
+                                       String authorId, String authorNickname,
+                                       List<String> imageUrls) {
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("제목은 비어 있을 수 없습니다.");
         }
@@ -69,11 +78,11 @@ public class CommunityPost {
             throw new IllegalArgumentException("내용은 비어 있을 수 없습니다.");
         }
         return new CommunityPost(UUID.randomUUID().toString(), title.trim(), content,
-            normalizeOptional(tag), authorId, authorNickname);
+            normalizeOptional(tag), authorId, authorNickname, imageUrls);
     }
 
-    /** 제목/내용/태그 수정. 작성자·생성시각은 유지(updatedAt 은 JPA 가 갱신). */
-    public void update(String title, String content, String tag) {
+    /** 제목/내용/태그/이미지 수정. 작성자·생성시각은 유지(updatedAt 은 JPA 가 갱신). */
+    public void update(String title, String content, String tag, List<String> imageUrls) {
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("제목은 비어 있을 수 없습니다.");
         }
@@ -83,6 +92,17 @@ public class CommunityPost {
         this.title = title.trim();
         this.content = content;
         this.tag = normalizeOptional(tag);
+        this.imageUrls = normalizeImages(imageUrls);
+    }
+
+    private static List<String> normalizeImages(List<String> imageUrls) {
+        if (imageUrls == null) {
+            return new ArrayList<>();
+        }
+        return imageUrls.stream()
+            .filter(s -> s != null && !s.isBlank())
+            .map(String::trim)
+            .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
     }
 
     /** 주어진 사용자가 이 글의 작성자인지. */
@@ -104,6 +124,10 @@ public class CommunityPost {
 
     public String getTag() {
         return tag;
+    }
+
+    public List<String> getImageUrls() {
+        return imageUrls == null ? new ArrayList<>() : imageUrls;
     }
 
     public String getAuthorId() {
