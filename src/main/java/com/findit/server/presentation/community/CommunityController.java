@@ -2,8 +2,12 @@ package com.findit.server.presentation.community;
 
 import com.findit.server.application.common.ApiResponse;
 import com.findit.server.application.community.CommunityApplicationService;
+import com.findit.server.application.community.CommunityCommentApplicationService;
+import com.findit.server.application.community.dto.CommentCreateRequest;
+import com.findit.server.application.community.dto.CommentResponse;
 import com.findit.server.application.community.dto.CommunityPostCreateRequest;
 import com.findit.server.application.community.dto.CommunityPostResponse;
+import com.findit.server.application.community.dto.CommunityPostUpdateRequest;
 import com.findit.server.exception.UnauthorizedException;
 import io.micrometer.core.annotation.Timed;
 import io.swagger.v3.oas.annotations.Operation;
@@ -17,9 +21,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -34,6 +40,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class CommunityController {
 
     private final CommunityApplicationService communityService;
+    private final CommunityCommentApplicationService commentService;
 
     @GetMapping("/recent")
     @Operation(summary = "최근 게시글 목록", description = "최근 작성된 게시글을 조회합니다.")
@@ -66,5 +73,62 @@ public class CommunityController {
         }
         CommunityPostResponse created = communityService.create(userId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("작성 성공", created));
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "게시글 수정", description = "작성자 본인만 게시글을 수정합니다.")
+    public ResponseEntity<ApiResponse<CommunityPostResponse>> update(
+            @AuthenticationPrincipal String userId,
+            @PathVariable String id,
+            @RequestBody @Valid CommunityPostUpdateRequest request) {
+        if (userId == null) {
+            throw new UnauthorizedException("로그인이 필요합니다.");
+        }
+        return ResponseEntity.ok(
+            ApiResponse.success("수정 성공", communityService.update(userId, id, request)));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "게시글 삭제", description = "작성자 본인만 게시글을 삭제합니다.")
+    public ResponseEntity<ApiResponse<Void>> delete(
+            @AuthenticationPrincipal String userId,
+            @PathVariable String id) {
+        if (userId == null) {
+            throw new UnauthorizedException("로그인이 필요합니다.");
+        }
+        communityService.delete(userId, id);
+        return ResponseEntity.ok(ApiResponse.success("삭제 성공", null));
+    }
+
+    @GetMapping("/{postId}/comments")
+    @Operation(summary = "댓글 목록", description = "게시글의 댓글을 작성순으로 조회합니다.")
+    public ResponseEntity<ApiResponse<List<CommentResponse>>> getComments(
+            @PathVariable String postId) {
+        return ResponseEntity.ok(ApiResponse.success(commentService.getByPost(postId)));
+    }
+
+    @PostMapping("/{postId}/comments")
+    @Operation(summary = "댓글 작성", description = "로그인한 사용자가 댓글을 작성합니다.")
+    public ResponseEntity<ApiResponse<CommentResponse>> createComment(
+            @AuthenticationPrincipal String userId,
+            @PathVariable String postId,
+            @RequestBody @Valid CommentCreateRequest request) {
+        if (userId == null) {
+            throw new UnauthorizedException("로그인이 필요합니다.");
+        }
+        CommentResponse created = commentService.create(userId, postId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("작성 성공", created));
+    }
+
+    @DeleteMapping("/comments/{commentId}")
+    @Operation(summary = "댓글 삭제", description = "작성자 본인만 댓글을 삭제합니다.")
+    public ResponseEntity<ApiResponse<Void>> deleteComment(
+            @AuthenticationPrincipal String userId,
+            @PathVariable String commentId) {
+        if (userId == null) {
+            throw new UnauthorizedException("로그인이 필요합니다.");
+        }
+        commentService.delete(userId, commentId);
+        return ResponseEntity.ok(ApiResponse.success("삭제 성공", null));
     }
 }
