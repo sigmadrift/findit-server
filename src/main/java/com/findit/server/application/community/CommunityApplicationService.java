@@ -2,8 +2,10 @@ package com.findit.server.application.community;
 
 import com.findit.server.application.community.dto.CommunityPostCreateRequest;
 import com.findit.server.application.community.dto.CommunityPostResponse;
+import com.findit.server.application.community.dto.CommunityPostUpdateRequest;
 import com.findit.server.domain.community.CommunityPost;
 import com.findit.server.domain.community.CommunityPostRepository;
+import com.findit.server.exception.ForbiddenException;
 import com.findit.server.exception.ResourceNotFoundException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -46,5 +48,27 @@ public class CommunityApplicationService {
         CommunityPost post = CommunityPost.create(
             request.title(), request.content(), request.tag(), authorId, request.authorNickname());
         return CommunityPostResponse.fromEntity(communityPostRepository.save(post));
+    }
+
+    @Transactional
+    public CommunityPostResponse update(String userId, String id,
+                                        CommunityPostUpdateRequest request) {
+        CommunityPost post = communityPostRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("CommunityPost", "id", id));
+        if (!post.isAuthor(userId)) {
+            throw new ForbiddenException("본인이 작성한 글만 수정할 수 있습니다.");
+        }
+        post.update(request.title(), request.content(), request.tag());
+        return CommunityPostResponse.fromEntity(communityPostRepository.save(post));
+    }
+
+    @Transactional
+    public void delete(String userId, String id) {
+        CommunityPost post = communityPostRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("CommunityPost", "id", id));
+        if (!post.isAuthor(userId)) {
+            throw new ForbiddenException("본인이 작성한 글만 삭제할 수 있습니다.");
+        }
+        communityPostRepository.deleteById(id);
     }
 }

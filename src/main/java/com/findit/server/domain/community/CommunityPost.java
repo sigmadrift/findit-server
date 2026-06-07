@@ -72,6 +72,24 @@ public class CommunityPost {
             normalizeOptional(tag), authorId, authorNickname);
     }
 
+    /** 제목/내용/태그 수정. 작성자·생성시각은 유지(updatedAt 은 JPA 가 갱신). */
+    public void update(String title, String content, String tag) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("제목은 비어 있을 수 없습니다.");
+        }
+        if (content == null || content.isBlank()) {
+            throw new IllegalArgumentException("내용은 비어 있을 수 없습니다.");
+        }
+        this.title = title.trim();
+        this.content = content;
+        this.tag = normalizeOptional(tag);
+    }
+
+    /** 주어진 사용자가 이 글의 작성자인지. */
+    public boolean isAuthor(String userId) {
+        return authorId != null && authorId.equals(userId);
+    }
+
     public String getId() {
         return id;
     }
