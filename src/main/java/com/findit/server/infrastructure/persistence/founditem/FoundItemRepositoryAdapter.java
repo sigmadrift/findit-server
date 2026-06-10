@@ -18,6 +18,14 @@ public class FoundItemRepositoryAdapter implements FoundItemRepository {
     private final FoundItemJpaRepository foundItemJpaRepository;
 
     @Override
+    public List<String> findExistingAtcIds(java.util.Collection<String> atcIds) {
+        if (atcIds == null || atcIds.isEmpty()) {
+            return List.of();
+        }
+        return foundItemJpaRepository.findExistingAtcIds(atcIds);
+    }
+
+    @Override
     public List<FoundItem> findAll(Sort sort) {
         return foundItemJpaRepository.findAll(sort);
     }

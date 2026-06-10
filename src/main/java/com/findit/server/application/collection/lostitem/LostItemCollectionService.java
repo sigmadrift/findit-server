@@ -20,7 +20,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.ArrayList;
 
 /**
@@ -155,30 +157,39 @@ public class LostItemCollectionService {
   }
   
   /**
-   * (스케줄러용) 중복 발견 전까지 분실물 데이터를 저장
-   *
-   * @return 저장된 분실물 목록
+   * (스케줄러용) 지난 7일 범위의 분실물을 upsert 하고 신규 아이템만 반환
    */
   public List<LostItem> collectAndSaveUniqueItems() {
+    return collectAndSaveUniqueItems(7);
+  }
+
+  /**
+   * (스케줄러용) (오늘-lookbackDays)~오늘 범위의 분실물을 upsert 하고 신규 아이템만 반환
+   *
+   * @param lookbackDays 조회 시작일 = 오늘 - lookbackDays
+   * @return DB에 처음 저장된 분실물 목록 (기존 아이템 갱신분 제외)
+   */
+  public List<LostItem> collectAndSaveUniqueItems(int lookbackDays) {
     if (!apiClient.isEnabled()) {
       logger.info("Police API 비활성화 상태로 분실물 배치 수집을 건너뜁니다.");
       return new ArrayList<>();
     }
-    List<LostItem> savedItems = new ArrayList<>();
+    List<LostItem> newItems = new ArrayList<>();
+    int upserted = 0;
     LocalDate now = LocalDate.now();
     String endYmd = now.format(DateTimeFormatter.BASIC_ISO_DATE);
-    String startYmd = now.minusDays(7).format(DateTimeFormatter.BASIC_ISO_DATE);
+    String startYmd = now.minusDays(lookbackDays).format(DateTimeFormatter.BASIC_ISO_DATE);
     int page = 1;
     while (page <= MAX_PAGES) {
       PoliceApiLostItemResponse response = apiClient.fetchLostItems(page, 100, startYmd, endYmd);
       try {
         String json = objectMapper.writeValueAsString(response);
-        logger.info("[분실물 DTO JSON, page {}]: {}", page, json);
+        logger.debug("[분실물 DTO JSON, page {}]: {}", page, json);
       } catch (JsonProcessingException e) {
         logger.error("분실물 DTO JSON 변환 오류: {}", e.getMessage(), e);
       }
       List<PoliceApiLostItem> lostItems = response.getItems();
-      logger.info("[분실물] 페이지{} API 반환 데이터 수: {}건", page, lostItems.size());
+      logger.debug("[분실물] 페이지{} API 반환 데이터 수: {}건", page, lostItems.size());
       if (lostItems.isEmpty()) {
         break;
       }
@@ -187,14 +198,21 @@ public class LostItemCollectionService {
       List<LostItem> validItems = mappedItems.stream()
         .filter(validator::isValidLostItem)
         .toList();
-      
-      repository.upsertBatch(validItems);
-      savedItems.addAll(validItems);
+      if (!validItems.isEmpty()) {
+        Set<String> existingIds = new HashSet<>(repository.findExistingAtcIds(
+          validItems.stream().map(LostItem::getAtcId).toList()));
+        repository.upsertBatch(validItems);
+        upserted += validItems.size();
+        validItems.stream()
+          .filter(item -> !existingIds.contains(item.getAtcId()))
+          .forEach(newItems::add);
+      }
       page++;
     }
-    
-    logger.info("[분실물] 전체 배치 저장 완료: {}건", savedItems.size());
-    return savedItems;
+
+    logger.info("[분실물] 배치 저장 완료: upsert {}건, 신규 {}건 (조회기간 {}~{})",
+      upserted, newItems.size(), startYmd, endYmd);
+    return newItems;
   }
 
   public boolean isCollectionEnabled() {

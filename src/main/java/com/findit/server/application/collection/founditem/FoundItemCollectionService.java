@@ -19,7 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.ArrayList;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -159,50 +161,63 @@ public class FoundItemCollectionService {
   }
   
   /**
-   * (스케줄러용) 중복 발견 전까지 습득물 데이터를 저장
-   *
-   * @return 저장된 습득물 목록
+   * (스케줄러용) 지난 7일 범위의 습득물을 upsert 하고 신규 아이템만 반환
    */
   public List<FoundItem> collectAndSaveUniqueItems() {
+    return collectAndSaveUniqueItems(7);
+  }
+
+  /**
+   * (스케줄러용) (오늘-lookbackDays)~오늘 범위의 습득물을 upsert 하고 신규 아이템만 반환
+   *
+   * @param lookbackDays 조회 시작일 = 오늘 - lookbackDays
+   * @return DB에 처음 저장된 습득물 목록 (기존 아이템 갱신분 제외 — 키워드 알림 중복 방지)
+   */
+  public List<FoundItem> collectAndSaveUniqueItems(int lookbackDays) {
     if (!apiClient.isEnabled()) {
       logger.info("Police API 비활성화 상태로 습득물 배치 수집을 건너뜁니다.");
       return new ArrayList<>();
     }
-    List<FoundItem> savedItems = new ArrayList<>();
+    List<FoundItem> newItems = new ArrayList<>();
+    int upserted = 0;
     LocalDate now = LocalDate.now();
     String endYmd = now.format(DateTimeFormatter.BASIC_ISO_DATE);
-    String startYmd = now.minusDays(7).format(DateTimeFormatter.BASIC_ISO_DATE);
+    String startYmd = now.minusDays(lookbackDays).format(DateTimeFormatter.BASIC_ISO_DATE);
     int page = 1;
     while (page <= MAX_PAGES) {
       PoliceApiFoundItemResponse response = apiClient.fetchFoundItems(page, 100, startYmd, endYmd);
       try {
         String json = objectMapper.writeValueAsString(response);
-        logger.info("[습득물 DTO JSON, page {}]: {}", page, json);
+        logger.debug("[습득물 DTO JSON, page {}]: {}", page, json);
       } catch (JsonProcessingException e) {
         logger.error("습득물 DTO JSON 변환 오류: {}", e.getMessage(), e);
       }
       List<PoliceApiFoundItem> foundItems = response.getItems();
-      logger.info("[습득물] 페이지{} API 반환 데이터 수: {}건", page, foundItems.size());
+      logger.debug("[습득물] 페이지{} API 반환 데이터 수: {}건", page, foundItems.size());
       if (foundItems.isEmpty()) {
         break;
       }
-      
+
       List<FoundItem> mappedItems = mapper.mapList(foundItems);
       List<FoundItem> validItems = mappedItems.stream()
         .filter(validator::isValidFoundItem)
         .toList();
-      repository.upsertBatch(validItems);
-      savedItems.addAll(validItems);
-      // 중복 등으로 저장 건수가 0이거나 최대 페이지를 모두 조회했으면 종료
-      if (validItems.isEmpty()) {
-        break;
+      if (!validItems.isEmpty()) {
+        Set<String> existingIds = new HashSet<>(repository.findExistingAtcIds(
+          validItems.stream().map(FoundItem::getAtcId).toList()));
+        repository.upsertBatch(validItems);
+        upserted += validItems.size();
+        validItems.stream()
+          .filter(item -> !existingIds.contains(item.getAtcId()))
+          .forEach(newItems::add);
       }
       page++;
     }
-    
-    logger.info("[습득물] 전체 배치 저장 완료: {}건", savedItems.size());
-    
-    return savedItems;
+
+    logger.info("[습득물] 배치 저장 완료: upsert {}건, 신규 {}건 (조회기간 {}~{})",
+      upserted, newItems.size(), startYmd, endYmd);
+
+    return newItems;
   }
 
   public boolean isCollectionEnabled() {

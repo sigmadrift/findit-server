@@ -18,6 +18,14 @@ public class LostItemRepositoryAdapter implements LostItemRepository {
     private final LostItemJpaRepository lostItemJpaRepository;
 
     @Override
+    public List<String> findExistingAtcIds(java.util.Collection<String> atcIds) {
+        if (atcIds == null || atcIds.isEmpty()) {
+            return List.of();
+        }
+        return lostItemJpaRepository.findExistingAtcIds(atcIds);
+    }
+
+    @Override
     public List<LostItem> findAll(Sort sort) {
         return lostItemJpaRepository.findAll(sort);
     }

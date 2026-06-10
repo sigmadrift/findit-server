@@ -21,7 +21,7 @@ import org.springframework.test.context.ActiveProfiles;
 
 import java.util.Collections;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -81,8 +81,10 @@ class FoundItemCollectionServiceTest {
         Mockito.when(foundItemMapper.mapList(anyList())).thenReturn(Collections.singletonList(mapped));
         Mockito.when(dataValidator.isValidFoundItem(any())).thenReturn(true);
         Mockito.when(foundItemRepository.existsByAtcId(anyString())).thenReturn(false);
+        // DB에 없는 아이템 → 신규로 반환되어야 함
+        Mockito.when(foundItemRepository.findExistingAtcIds(any())).thenReturn(Collections.emptyList());
 
         int saved = foundItemCollectionService.collectAndSaveUniqueItems().size();
-        assertTrue(saved >= 0);
+        assertEquals(1, saved);
     }
 }
