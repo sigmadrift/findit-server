@@ -1,6 +1,8 @@
 HELP.md
 .gradle
 build/
+# 빌드 산출물 (루트에 커밋된 부트 jar). 래퍼 jar 는 아래 예외로 유지.
+/findit-server.jar
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
