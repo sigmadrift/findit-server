@@ -21,6 +21,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -159,16 +161,17 @@ public class FoundItemCollectionService {
   }
   
   /**
-   * (스케줄러용) 중복 발견 전까지 습득물 데이터를 저장
+   * (스케줄러용) 최근 7일 습득물을 upsert 로 동기화하고, 이번 실행에서 '처음' 저장된(신규) 항목만 반환한다.
+   * 반환된 신규 목록이 키워드 알림 생성의 입력이 되므로, 기존 항목을 신규로 잘못 분류하면 중복 알림이 발생한다.
    *
-   * @return 저장된 습득물 목록
+   * @return 이번 실행에서 신규로 저장된 습득물 목록
    */
   public List<FoundItem> collectAndSaveUniqueItems() {
     if (!apiClient.isEnabled()) {
       logger.info("Police API 비활성화 상태로 습득물 배치 수집을 건너뜁니다.");
       return new ArrayList<>();
     }
-    List<FoundItem> savedItems = new ArrayList<>();
+    List<FoundItem> newItems = new ArrayList<>();
     LocalDate now = LocalDate.now();
     String endYmd = now.format(DateTimeFormatter.BASIC_ISO_DATE);
     String startYmd = now.minusDays(7).format(DateTimeFormatter.BASIC_ISO_DATE);
@@ -191,18 +194,24 @@ public class FoundItemCollectionService {
       List<FoundItem> validItems = mappedItems.stream()
         .filter(validator::isValidFoundItem)
         .toList();
-      repository.upsertBatch(validItems);
-      savedItems.addAll(validItems);
-      // 중복 등으로 저장 건수가 0이거나 최대 페이지를 모두 조회했으면 종료
+      // 유효 데이터가 없으면(빈 페이지 등) 종료
       if (validItems.isEmpty()) {
         break;
       }
+      // upsert 전에 이미 저장된 atc_id 를 조회해, 이번에 '처음' 들어온 항목만 신규로 분류한다.
+      // (upsert 는 기존 항목도 갱신하므로 저장 건수만으로는 신규 여부를 알 수 없다.)
+      Set<String> existingIds = new HashSet<>(repository.findExistingAtcIds(
+        validItems.stream().map(FoundItem::getAtcId).toList()));
+      validItems.stream()
+        .filter(item -> !existingIds.contains(item.getAtcId()))
+        .forEach(newItems::add);
+      repository.upsertBatch(validItems); // 기존 항목은 최신 정보로 갱신
       page++;
     }
-    
-    logger.info("[습득물] 전체 배치 저장 완료: {}건", savedItems.size());
-    
-    return savedItems;
+
+    logger.info("[습득물] 배치 동기화 완료: 신규 {}건 (최근 7일 갱신 포함)", newItems.size());
+
+    return newItems;
   }
 
   public boolean isCollectionEnabled() {

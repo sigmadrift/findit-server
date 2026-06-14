@@ -12,6 +12,9 @@ public interface NotificationRepository {
 
     long countByUserIdAndReadFalse(String userId);
 
+    /** 동일 (사용자, 습득물, 키워드) 알림이 이미 있는지(멱등성 보장용). */
+    boolean existsByUserIdAndItemIdAndKeyword(String userId, String itemId, String keyword);
+
     Notification save(Notification notification);
 
     List<Notification> saveAll(List<Notification> notifications);

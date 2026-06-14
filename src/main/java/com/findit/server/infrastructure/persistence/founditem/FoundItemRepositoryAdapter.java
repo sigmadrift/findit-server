@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -75,6 +76,14 @@ public class FoundItemRepositoryAdapter implements FoundItemRepository {
     @Override
     public void upsertBatch(List<FoundItem> items) {
         foundItemJpaRepository.upsertBatch(items);
+    }
+
+    @Override
+    public List<String> findExistingAtcIds(Collection<String> atcIds) {
+        if (atcIds.isEmpty()) {
+            return List.of();
+        }
+        return foundItemJpaRepository.findExistingAtcIds(atcIds);
     }
 
     @Override
