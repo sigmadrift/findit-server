@@ -30,6 +30,11 @@ public class NotificationRepositoryAdapter implements NotificationRepository {
     }
 
     @Override
+    public boolean existsByUserIdAndItemIdAndKeyword(String userId, String itemId, String keyword) {
+        return jpaRepository.existsByUserIdAndItemIdAndKeyword(userId, itemId, keyword);
+    }
+
+    @Override
     public Notification save(Notification notification) {
         return jpaRepository.save(notification);
     }

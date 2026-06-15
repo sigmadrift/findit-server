@@ -51,6 +51,11 @@ public class NotificationApplicationService {
                 String haystack = name.toLowerCase();
                 for (String kw : keywords) {
                     if (haystack.contains(kw.toLowerCase())) {
+                        // 동일 (사용자, 습득물, 키워드) 알림이 이미 있으면 중복 생성하지 않는다(멱등성).
+                        if (notificationRepository.existsByUserIdAndItemIdAndKeyword(
+                                profile.getId(), item.getAtcId(), kw)) {
+                            break;
+                        }
                         String title = "'" + kw + "' 키워드의 새 습득물";
                         String message = item.getDepPlace() != null
                             ? name + " · " + item.getDepPlace() : name;

@@ -16,6 +16,8 @@ public interface NotificationJpaRepository extends JpaRepository<Notification, S
 
     long countByUserIdAndReadFalse(String userId);
 
+    boolean existsByUserIdAndItemIdAndKeyword(String userId, String itemId, String keyword);
+
     @Transactional
     @Modifying
     @Query("UPDATE Notification n SET n.read = true WHERE n.userId = :userId AND n.read = false")

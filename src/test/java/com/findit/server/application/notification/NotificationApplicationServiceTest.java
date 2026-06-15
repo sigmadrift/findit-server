@@ -60,4 +60,21 @@ class NotificationApplicationServiceTest {
         assertEquals(0, created);
         verify(notificationRepository, never()).saveAll(any());
     }
+
+    @Test
+    void 이미_같은_알림이_있으면_중복_생성하지_않는다() {
+        Profile profile =
+            Profile.create("user-1", "a@a.com", "닉", "서울", "강남", "지갑", null);
+        when(profileRepository.findAllWithKeywords()).thenReturn(List.of(profile));
+        FoundItem item = mock(FoundItem.class);
+        when(item.getFdPrdtNm()).thenReturn("검정색 가죽 지갑");
+        when(item.getAtcId()).thenReturn("ATC1");
+        when(notificationRepository.existsByUserIdAndItemIdAndKeyword("user-1", "ATC1", "지갑"))
+            .thenReturn(true);
+
+        int created = service.generateForNewFoundItems(List.of(item));
+
+        assertEquals(0, created);
+        verify(notificationRepository, never()).saveAll(any());
+    }
 }

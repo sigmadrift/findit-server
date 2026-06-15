@@ -48,7 +48,7 @@ public class SchedulingConfig {
     try {
       List<LostItem> lostSaved = lostItemService.collectAndSaveUniqueItems();
       List<FoundItem> foundSaved = foundItemService.collectAndSaveUniqueItems();
-      logger.info("[스케줄] 저장 완료: 분실물 {}건, 습득물 {}건", lostSaved.size(), foundSaved.size());
+      logger.info("[스케줄] 동기화 완료: 분실물 {}건, 습득물 신규 {}건", lostSaved.size(), foundSaved.size());
       // 신규 습득물 → 사용자 키워드 매칭 알림 생성
       int notified = notificationService.generateForNewFoundItems(foundSaved);
       logger.info("[스케줄] 키워드 알림 {}건 생성", notified);
