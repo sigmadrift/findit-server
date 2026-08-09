@@ -10,7 +10,7 @@
 
 | Name | Type | Value |
 |------|------|-------|
-| `/findit/prod/datasource-url` | String | `jdbc:postgresql://findit-postgres.cxksmc26k7v8.ap-northeast-2.rds.amazonaws.com:5432/findit` |
+| `/findit/prod/datasource-url` | String | `jdbc:postgresql://<YOUR_RDS_ENDPOINT>:5432/findit` |
 | `/findit/prod/datasource-username` | String | `postgres` |
 | `/findit/prod/datasource-password` | **SecureString** | `YOUR_PASSWORD` |
 | `/findit/prod/api-security-key` | **SecureString** | `YOUR_API_KEY` |
@@ -23,7 +23,7 @@
 aws ssm put-parameter \
   --name "/findit/prod/datasource-url" \
   --type "String" \
-  --value "jdbc:postgresql://findit-postgres.cxksmc26k7v8.ap-northeast-2.rds.amazonaws.com:5432/findit" \
+  --value "jdbc:postgresql://<YOUR_RDS_ENDPOINT>:5432/findit" \
   --region ap-northeast-2
 
 aws ssm put-parameter \

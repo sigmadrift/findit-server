@@ -33,6 +33,8 @@ import java.util.List;
 public class PoliceApiClient {
   
   private static final Logger logger = LoggerFactory.getLogger(PoliceApiClient.class);
+  // 로그에 남길 응답 본문 최대 길이
+  private static final int MAX_BODY_LOG_LENGTH = 500;
   // API Operation Paths
   private final String lostItemListPath;
   private final String foundItemListPath;
@@ -117,8 +119,6 @@ public class PoliceApiClient {
       errorResponse.setItems(Collections.emptyList());
       return errorResponse;
     }
-    logger.info("Fetching lost items from Police API with URL: {}", uri);
-    
     try {
       // Raw XML 응답 수신 및 로깅
       ResponseEntity<String> xmlResponse = restTemplate.getForEntity(uri, String.class);
@@ -126,7 +126,7 @@ public class PoliceApiClient {
       if (xmlBody == null) xmlBody = "";
       // BOM 제거 후 trim
       xmlBody = xmlBody.replace("\uFEFF", "").trim();
-      logger.info("[Raw XML 분실물 응답]\n{}", xmlBody);
+      logger.debug("[Raw XML 분실물 응답]\n{}", truncateForLog(xmlBody));
       // JSON 응답 처리 (XML 대신 JSON이 반환된 경우)
       if (xmlBody.startsWith("{")) {
         try {
@@ -161,7 +161,8 @@ public class PoliceApiClient {
           jsonResponse.setItems(itemList);
           return jsonResponse;
         } catch (Exception e) {
-          logger.error("JSON 파싱 오류(분실물): {}. Response JSON:\n{}", e.getMessage(), xmlBody, e);
+          logger.error("JSON 파싱 오류(분실물): {}. Response JSON:\n{}", e.getMessage(),
+            truncateForLog(xmlBody), e);
           PoliceApiLostItemResponse errorResponseJson = new PoliceApiLostItemResponse();
           errorResponseJson.setItems(Collections.emptyList());
           return errorResponseJson;
@@ -174,7 +175,8 @@ public class PoliceApiClient {
         Unmarshaller um = jc.createUnmarshaller();
         lostItemResponse = (PoliceApiLostItemResponse) um.unmarshal(new StringReader(xmlBody));
       } catch (JAXBException e) {
-        logger.error("XML 언마샬링 오류(분실물): {}. Response XML:\n{}", e.getMessage(), xmlBody, e);
+        logger.error("XML 언마샬링 오류(분실물): {}. Response XML:\n{}", e.getMessage(),
+          truncateForLog(xmlBody), e);
         lostItemResponse = new PoliceApiLostItemResponse();
         lostItemResponse.setItems(Collections.emptyList());
       }
@@ -182,12 +184,12 @@ public class PoliceApiClient {
         lostItemResponse.getTotalCount(), lostItemResponse.getPageNo(), lostItemResponse.getNumOfRows());
       return lostItemResponse;
     } catch (RestClientException e) {
-      logger.error("Error fetching lost items from Police API (URL: {}): {}", uri, e.getMessage(),
-        e);
+      logger.error("Error fetching lost items from Police API (URL: {}): {}",
+        policeApiBaseUrl + lostItemListPath, e.getMessage(), e);
       throw e;
     } catch (Exception e) {
-      logger.error("Unexpected error fetching lost items from Police API (URL: {}): {}", uri,
-        e.getMessage(), e);
+      logger.error("Unexpected error fetching lost items from Police API (URL: {}): {}",
+        policeApiBaseUrl + lostItemListPath, e.getMessage(), e);
       PoliceApiLostItemResponse errorResponse = new PoliceApiLostItemResponse();
       errorResponse.setItems(Collections.emptyList());
       return errorResponse;
@@ -235,8 +237,6 @@ public class PoliceApiClient {
       errorResponse.setItems(Collections.emptyList());
       return errorResponse;
     }
-    logger.info("Fetching found items from Police API with URL: {}", uri);
-    
     try {
       // Raw XML 응답 수신 및 로깅
       ResponseEntity<String> xmlResponse = restTemplate.getForEntity(uri, String.class);
@@ -244,7 +244,7 @@ public class PoliceApiClient {
       if (xmlBody == null) xmlBody = "";
       // BOM 제거 후 trim
       xmlBody = xmlBody.replace("\uFEFF", "").trim();
-      logger.info("[Raw XML 습득물 응답]\n{}", xmlBody);
+      logger.debug("[Raw XML 습득물 응답]\n{}", truncateForLog(xmlBody));
       // JSON 응답 처리 (XML 대신 JSON이 반환된 경우)
       if (xmlBody.startsWith("{")) {
         try {
@@ -279,7 +279,8 @@ public class PoliceApiClient {
           jsonResponse.setItems(itemList);
           return jsonResponse;
         } catch (Exception e) {
-          logger.error("JSON 파싱 오류(습득물): {}. Response JSON:\n{}", e.getMessage(), xmlBody, e);
+          logger.error("JSON 파싱 오류(습득물): {}. Response JSON:\n{}", e.getMessage(),
+            truncateForLog(xmlBody), e);
           PoliceApiFoundItemResponse errorResponseJson = new PoliceApiFoundItemResponse();
           errorResponseJson.setItems(Collections.emptyList());
           return errorResponseJson;
@@ -292,7 +293,8 @@ public class PoliceApiClient {
         Unmarshaller um = jc.createUnmarshaller();
         foundItemResponse = (PoliceApiFoundItemResponse) um.unmarshal(new StringReader(xmlBody));
       } catch (JAXBException e) {
-        logger.error("XML 언마샬링 오류(습득물): {}. Response XML:\n{}", e.getMessage(), xmlBody, e);
+        logger.error("XML 언마샬링 오류(습득물): {}. Response XML:\n{}", e.getMessage(),
+          truncateForLog(xmlBody), e);
         foundItemResponse = new PoliceApiFoundItemResponse();
         foundItemResponse.setItems(Collections.emptyList());
       }
@@ -300,16 +302,26 @@ public class PoliceApiClient {
         foundItemResponse.getTotalCount(), foundItemResponse.getPageNo(), foundItemResponse.getNumOfRows());
       return foundItemResponse;
     } catch (RestClientException e) {
-      logger.error("Error fetching found items from Police API (URL: {}): {}", uri, e.getMessage(),
-        e);
+      logger.error("Error fetching found items from Police API (URL: {}): {}",
+        policeApiBaseUrl + foundItemListPath, e.getMessage(), e);
       throw e;
     } catch (Exception e) {
-      logger.error("Unexpected error fetching found items from Police API (URL: {}): {}", uri,
-        e.getMessage(), e);
+      logger.error("Unexpected error fetching found items from Police API (URL: {}): {}",
+        policeApiBaseUrl + foundItemListPath, e.getMessage(), e);
       PoliceApiFoundItemResponse errorResponse = new PoliceApiFoundItemResponse();
       errorResponse.setItems(Collections.emptyList());
       return errorResponse;
     }
+  }
+
+  /**
+   * 로그 출력용 응답 본문 길이 제한 (앞 {@value #MAX_BODY_LOG_LENGTH}자만 남김)
+   */
+  private static String truncateForLog(String body) {
+    if (body == null || body.length() <= MAX_BODY_LOG_LENGTH) {
+      return body;
+    }
+    return body.substring(0, MAX_BODY_LOG_LENGTH) + "... (truncated, total " + body.length() + " chars)";
   }
 
   private PoliceApiLostItemResponse buildDisabledLostResponse() {
