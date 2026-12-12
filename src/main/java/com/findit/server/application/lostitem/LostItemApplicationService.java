@@ -20,7 +20,7 @@ public class LostItemApplicationService {
 
     @Transactional(readOnly = true)
     public Page<LostItemDto> getAllLostItems(int page, int size) {
-        Pageable pageable = pageOf(page, size, Sort.by(Sort.Direction.DESC, "atcId"));
+        Pageable pageable = pageOf(page, size, Sort.by(Sort.Direction.DESC, "lstYmd", "atcId"));
         return lostItemRepository.findAll(pageable)
             .map(LostItemDto::fromEntity);
     }

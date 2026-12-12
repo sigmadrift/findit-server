@@ -4,6 +4,7 @@ import com.findit.server.application.collection.FoundItemSink;
 import com.findit.server.application.collection.LostItemSink;
 import com.findit.server.application.collection.SourceFeed;
 import com.findit.server.application.collection.SourceRegistry;
+import com.findit.server.infrastructure.daejeon.DaejeonMetroFetcher;
 import com.findit.server.infrastructure.police.PoliceDayFetchers;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,14 +19,16 @@ import org.springframework.context.annotation.Configuration;
 public class CollectionSourceConfig {
 
     @Bean
-    public SourceRegistry sourceRegistry(PoliceDayFetchers police, FoundItemSink found, LostItemSink lost,
+    public SourceRegistry sourceRegistry(PoliceDayFetchers police, DaejeonMetroFetcher daejeon,
+                                         FoundItemSink found, LostItemSink lost,
                                          @Value("${police.api.found-items-url}") String policeFoundPath,
                                          @Value("${police.api.lost-items-url}") String policeLostPath,
                                          @Value("${police.api.portal-found-items-url}") String portalFoundPath) {
         return new SourceRegistry(List.of(
             new SourceFeed<>("police", police::isEnabled, police.found(policeFoundPath), found),
             new SourceFeed<>("police", police::isEnabled, police.lost(policeLostPath), lost),
-            new SourceFeed<>("police-portal", police::isEnabled, police.found(portalFoundPath), found)
+            new SourceFeed<>("police-portal", police::isEnabled, police.found(portalFoundPath), found),
+            new SourceFeed<>(DaejeonMetroFetcher.SOURCE, daejeon::isEnabled, daejeon, found)
         ));
     }
 }

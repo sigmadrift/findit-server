@@ -20,7 +20,7 @@ public class FoundItemApplicationService {
 
     @Transactional(readOnly = true)
     public Page<FoundItemDto> getAllFoundItems(int page, int size) {
-        Pageable pageable = pageOf(page, size, Sort.by(Sort.Direction.DESC, "atcId"));
+        Pageable pageable = pageOf(page, size, Sort.by(Sort.Direction.DESC, "fdYmd", "atcId"));
         return foundItemRepository.findAll(pageable)
             .map(FoundItemDto::fromEntity);
     }

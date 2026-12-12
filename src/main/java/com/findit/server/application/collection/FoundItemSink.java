@@ -42,6 +42,12 @@ public class FoundItemSink implements ItemSink<FoundItem> {
         return byId.values().stream().filter(item -> !existing.contains(item.getAtcId())).toList();
     }
 
+    @Override
+    @Transactional
+    public int removeGone(String source, List<String> atcIds) {
+        return repository.deleteBySource(source, atcIds);
+    }
+
     /** 새 습득물을 사용자 키워드와 매칭해 알림을 만든다. */
     @Override
     public void afterDay(List<FoundItem> newItems) {

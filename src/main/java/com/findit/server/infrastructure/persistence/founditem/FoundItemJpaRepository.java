@@ -4,6 +4,7 @@ import com.findit.server.domain.founditem.FoundItem;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -25,6 +26,11 @@ public interface FoundItemJpaRepository extends JpaRepository<FoundItem, String>
 
     @Query("SELECT f.atcId FROM FoundItem f WHERE f.atcId IN :atcIds")
     List<String> findExistingAtcIds(@Param("atcIds") Collection<String> atcIds);
+
+    /** source 는 엔티티에 매핑돼 있지 않아 네이티브 쿼리로 지운다. */
+    @Modifying
+    @Query(value = "DELETE FROM found_items WHERE source = :source AND atc_id IN (:atcIds)", nativeQuery = true)
+    int deleteBySource(@Param("source") String source, @Param("atcIds") Collection<String> atcIds);
     
     @Query("SELECT f FROM FoundItem f WHERE LOWER(f.fdSbjt) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(f.depPlace) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(f.fdPrdtNm) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(f.prdtClNm) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     List<FoundItem> searchByKeyword(@Param("keyword") String keyword);

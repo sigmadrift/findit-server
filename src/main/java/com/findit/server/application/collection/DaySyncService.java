@@ -15,7 +15,8 @@ import org.springframework.stereotype.Service;
 /**
  * 출처 표의 모든 줄을 날짜 단위로 수집한다. 날짜 반복, 페이지 반복, 재시도, sync_day 기록을 맡는다.
  *
- * <p>하루치는 {@code page * PAGE_SIZE >= totalCount}가 될 때까지 받고, 페이지마다 커밋한다.
+ * <p>하루치는 받은 건수가 totalCount 에 닿을 때까지 받고, 페이지마다 커밋한다. 페이지가 없는 출처는 첫 페이지에 전부를 준다.
+ * 출처가 더는 보관하지 않는다고 알려 온 물품({@link DayPage#goneIds()})은 그 출처로 저장된 행이면 지운다.
  * 받은 건수가 totalCount 와 같으면 done, 아니면 failed 다. failed 인 날짜는 다음 실행이 처음부터 다시 받는다.
  * 한 출처·한 날짜의 실패는 그 날짜에서 끝나고 다른 날짜와 출처로 넘어가지 않는다.</p>
  *
@@ -80,7 +81,8 @@ public class DaySyncService {
                 run.fetched += current.received();
                 newItems.addAll(feed.sink().save(feed.source(), current.items()));
                 run.saved += current.items().size();
-            } while (current.received() > 0 && (long) page * PAGE_SIZE < current.totalCount() && page < MAX_PAGES);
+                run.removed += feed.sink().removeGone(feed.source(), current.goneIds());
+            } while (current.received() > 0 && run.fetched < current.totalCount() && page < MAX_PAGES);
             if (run.fetched != run.totalCount) {
                 failure = "받은 건수 " + run.fetched + " != totalCount " + run.totalCount + " (" + page + "페이지에서 멈춤)";
             }
@@ -92,11 +94,11 @@ public class DaySyncService {
         syncDays.record(new SyncDay(feed.source(), feed.kind(), day, run.totalCount, run.fetched, status, Instant.now()));
         long millis = Duration.ofNanos(System.nanoTime() - startedAt).toMillis();
         if (failure == null) {
-            log.info("[수집] {} {}: done {}/{}건, 저장 {}건(신규 {}건), 호출 {}회, {}ms",
-                feed.label(), day, run.fetched, run.totalCount, run.saved, newItems.size(), run.calls, millis);
+            log.info("[수집] {} {}: done {}/{}건, 저장 {}건(신규 {}건), 지움 {}건, 호출 {}회, {}ms",
+                feed.label(), day, run.fetched, run.totalCount, run.saved, newItems.size(), run.removed, run.calls, millis);
         } else {
-            log.warn("[수집] {} {}: failed {}/{}건, 저장 {}건(신규 {}건), 호출 {}회, {}ms, 사유: {}",
-                feed.label(), day, run.fetched, run.totalCount, run.saved, newItems.size(), run.calls, millis, failure);
+            log.warn("[수집] {} {}: failed {}/{}건, 저장 {}건(신규 {}건), 지움 {}건, 호출 {}회, {}ms, 사유: {}",
+                feed.label(), day, run.fetched, run.totalCount, run.saved, newItems.size(), run.removed, run.calls, millis, failure);
         }
 
         if (!backfill && !newItems.isEmpty()) {
@@ -139,6 +141,7 @@ public class DaySyncService {
         private Integer totalCount;
         private int fetched;
         private int saved;
+        private int removed;
         private int calls;
     }
 }

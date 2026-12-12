@@ -67,6 +67,14 @@ public class FoundItemRepositoryAdapter implements FoundItemRepository {
     }
 
     @Override
+    public int deleteBySource(String source, Collection<String> atcIds) {
+        if (atcIds.isEmpty()) {
+            return 0;
+        }
+        return foundItemJpaRepository.deleteBySource(source, atcIds);
+    }
+
+    @Override
     public List<FoundItem> findRecentFoundItemsByType(String itemType, String startDate) {
         return foundItemJpaRepository.findRecentFoundItemsByType(itemType, startDate);
     }
