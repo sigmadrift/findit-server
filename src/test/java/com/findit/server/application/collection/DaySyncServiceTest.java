@@ -70,6 +70,18 @@ class DaySyncServiceTest {
     }
 
     @Test
+    void 페이지가_없는_출처가_첫_호출에_전부를_주면_한_번만_부른다() {
+        FakeSource whole = new FakeSource("T7-", 150);
+        DayFetcher<FoundItem> pageless = (ymd, page, size) -> whole.fetchDay(ymd, 1, 1000);
+
+        runner(feed("test-pageless", pageless)).sync(List.of(DAY));
+
+        assertThat(whole.calls).isEqualTo(1);
+        assertThat(countRows("T7-%")).isEqualTo(150);
+        assertThat(syncDays.find("test-pageless", ItemKind.FOUND, DAY).orElseThrow().status()).isEqualTo(Status.DONE);
+    }
+
+    @Test
     void 같은_날을_두_번_받아도_first_seen_at이_그대로다() throws InterruptedException {
         FakeSource fake = new FakeSource("T3-", 150);
         DaySyncService runner = runner(feed("test-twice", fake));
@@ -199,7 +211,7 @@ class DaySyncServiceTest {
                     .depPlace("보관소")
                     .build())
                 .toList();
-            return new DayPage<>(items, items.size(), total);
+            return new DayPage<>(items, items.size(), total, List.of());
         }
     }
 }

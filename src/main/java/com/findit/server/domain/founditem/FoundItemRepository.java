@@ -30,5 +30,8 @@ public interface FoundItemRepository {
     /** 주어진 atc_id 들 중 이미 저장돼 있는 것만 반환한다(신규 판별용). */
     List<String> findExistingAtcIds(Collection<String> atcIds);
 
+    /** {@code source}로 저장된 행 중 주어진 atc_id 를 지우고 지운 건수를 돌려준다. */
+    int deleteBySource(String source, Collection<String> atcIds);
+
     List<FoundItem> findRecentFoundItemsByType(String itemType, String startDate);
 }

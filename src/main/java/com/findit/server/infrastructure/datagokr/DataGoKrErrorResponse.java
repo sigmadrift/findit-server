@@ -1,4 +1,4 @@
-package com.findit.server.infrastructure.police.dto;
+package com.findit.server.infrastructure.datagokr;
 
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
@@ -15,7 +15,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
  */
 @XmlRootElement(name = "OpenAPI_ServiceResponse")
 @XmlAccessorType(XmlAccessType.FIELD)
-public class PoliceApiErrorResponse {
+public class DataGoKrErrorResponse {
 
     @XmlElement(name = "cmmMsgHeader")
     private CmmMsgHeader header;

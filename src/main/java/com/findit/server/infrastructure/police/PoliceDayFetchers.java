@@ -45,7 +45,7 @@ public class PoliceDayFetchers {
             PoliceApiFoundItemResponse response =
                 client.fetchList(path, ymd, ymd, page, pageSize, PoliceApiFoundItemResponse.class);
             List<FoundItem> items = normalize(response.getItems(), foundMapper::map);
-            return new DayPage<>(items, response.getItems().size(), response.getTotalCount());
+            return new DayPage<>(items, response.getItems().size(), response.getTotalCount(), List.of());
         };
     }
 
@@ -54,7 +54,7 @@ public class PoliceDayFetchers {
             PoliceApiLostItemResponse response =
                 client.fetchList(path, ymd, ymd, page, pageSize, PoliceApiLostItemResponse.class);
             List<LostItem> items = normalize(response.getItems(), lostMapper::map);
-            return new DayPage<>(items, response.getItems().size(), response.getTotalCount());
+            return new DayPage<>(items, response.getItems().size(), response.getTotalCount(), List.of());
         };
     }
 

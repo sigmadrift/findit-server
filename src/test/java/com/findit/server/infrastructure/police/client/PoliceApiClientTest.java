@@ -3,6 +3,7 @@ package com.findit.server.infrastructure.police.client;
 import com.findit.server.application.collection.DayPage;
 import com.findit.server.application.collection.ItemSourceRejectedException;
 import com.findit.server.domain.founditem.FoundItem;
+import com.findit.server.infrastructure.datagokr.DataGoKrClient;
 import com.findit.server.infrastructure.police.PoliceDayFetchers;
 import com.findit.server.infrastructure.police.dto.PoliceApiFoundItemResponse;
 import com.findit.server.infrastructure.police.mapper.FoundItemMapper;
@@ -40,7 +41,7 @@ class PoliceApiClientTest {
     private final MockRestServiceServer server = MockRestServiceServer.bindTo(restTemplate).build();
 
     private PoliceApiClient client(String key) {
-        return new PoliceApiClient(restTemplate, BASE, key, true);
+        return new PoliceApiClient(new DataGoKrClient(restTemplate, key), BASE, true);
     }
 
     private static String fixture(String name) throws IOException {
@@ -49,7 +50,7 @@ class PoliceApiClientTest {
 
     @Test
     void 키가_없으면_꺼져_있고_호출하지_않는다() {
-        PoliceApiClient client = new PoliceApiClient(restTemplate, BASE, "", true);
+        PoliceApiClient client = new PoliceApiClient(new DataGoKrClient(restTemplate, ""), BASE, true);
 
         assertThat(client.isEnabled()).isFalse();
         assertThatThrownBy(() -> client.fetchList(PORTAL, DAY, DAY, 1, 1, PoliceApiFoundItemResponse.class))
@@ -126,7 +127,7 @@ class PoliceApiClientTest {
                 .body("{\"OpenAPI_ServiceResponse\":{\"cmmMsgHeader\":{\"errMsg\":\"SERVICE_KEY_IS_NOT_REGISTERED_ERROR\"}}}"));
 
         assertThatThrownBy(() -> client(ENCODED_KEY).fetchList(PORTAL, DAY, DAY, 1, 100, PoliceApiFoundItemResponse.class))
-            .isInstanceOf(PoliceApiClient.PoliceApiException.class)
+            .isInstanceOf(DataGoKrClient.DataGoKrException.class)
             .hasMessageContaining("HTTP 403")
             .hasMessageContaining("SERVICE_KEY_IS_NOT_REGISTERED_ERROR");
     }
@@ -137,7 +138,7 @@ class PoliceApiClientTest {
             .andRespond(withException(new IOException("Read timed out")));
 
         assertThatThrownBy(() -> client(ENCODED_KEY).fetchList(PORTAL, DAY, DAY, 1, 100, PoliceApiFoundItemResponse.class))
-            .isInstanceOf(PoliceApiClient.PoliceApiException.class)
+            .isInstanceOf(DataGoKrClient.DataGoKrException.class)
             .hasMessageContaining("Read timed out")
             .hasMessageContaining("serviceKey=***")
             .hasMessageNotContaining(ENCODED_KEY)
@@ -148,7 +149,7 @@ class PoliceApiClientTest {
     @Test
     void 잘못된_경로로_URL을_만들지_못해도_키가_남지_않는다() {
         assertThatThrownBy(() -> client(ENCODED_KEY).fetchList("/bad path", DAY, DAY, 1, 100, PoliceApiFoundItemResponse.class))
-            .isInstanceOf(PoliceApiClient.PoliceApiException.class)
+            .isInstanceOf(DataGoKrClient.DataGoKrException.class)
             .hasMessageNotContaining(ENCODED_KEY)
             .hasMessageNotContaining(DECODED_KEY)
             .hasNoCause();
@@ -160,7 +161,7 @@ class PoliceApiClientTest {
             .andRespond(withSuccess("<html>점검 중</html>", MediaType.TEXT_HTML));
 
         assertThatThrownBy(() -> client(ENCODED_KEY).fetchList(PORTAL, DAY, DAY, 1, 100, PoliceApiFoundItemResponse.class))
-            .isInstanceOf(PoliceApiClient.PoliceApiException.class)
+            .isInstanceOf(DataGoKrClient.DataGoKrException.class)
             .hasMessageContaining("응답을 해석하지 못함");
     }
 }
