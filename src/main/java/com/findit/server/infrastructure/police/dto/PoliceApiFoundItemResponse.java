@@ -13,7 +13,7 @@ import java.util.List;
  */
 @XmlRootElement(name = "response")
 @XmlAccessorType(XmlAccessType.FIELD)
-public class PoliceApiFoundItemResponse {
+public class PoliceApiFoundItemResponse implements PoliceApiResponse {
 
     @XmlElement(name = "header")
     private Header header;

@@ -1,59 +1,59 @@
 package com.findit.server.config;
 
-import com.findit.server.domain.founditem.FoundItem;
-import com.findit.server.domain.lostitem.LostItem;
-import com.findit.server.application.collection.founditem.FoundItemCollectionService;
-import com.findit.server.application.collection.lostitem.LostItemCollectionService;
-import com.findit.server.application.notification.NotificationApplicationService;
+import com.findit.server.application.collection.DaySyncService;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.util.stream.Stream;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.EventListener;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 
 /**
- * 스케줄링 구성 클래스 정기적인 데이터 수집 작업을 스케줄링
+ * 수집 주기. 출처의 날짜는 한국 날짜이므로 서버 시간대(컨테이너는 UTC)와 무관하게 서울 기준으로 센다.
+ *
+ * <p>오늘과 어제는 하루 4번, 최근 7일 전체는 새벽 1번, 기동 직후 1번(최근 7일) 받는다.</p>
  */
 @Configuration
 @EnableScheduling
 public class SchedulingConfig {
-  
-  private final LostItemCollectionService lostItemService;
-  private final FoundItemCollectionService foundItemService;
-  private final NotificationApplicationService notificationService;
-  private final Logger logger = LoggerFactory.getLogger(SchedulingConfig.class);
 
-  public SchedulingConfig(LostItemCollectionService lostItemService,
-    FoundItemCollectionService foundItemService,
-    NotificationApplicationService notificationService) {
-    this.lostItemService = lostItemService;
-    this.foundItemService = foundItemService;
-    this.notificationService = notificationService;
-  }
-  
-  /**
-   * 매일 0,12시에 분실물/습득물 데이터를 중복 없이 저장 조회 범위: (오늘-7일)~오늘
-   */
-  @EventListener(ApplicationReadyEvent.class)
-  @Scheduled(cron = "0 0 0,12 * * *")
-  public void collectLostAndFoundItems() {
-    if (!lostItemService.isCollectionEnabled() || !foundItemService.isCollectionEnabled()) {
-      logger.info("Police API 비활성화 상태로 스케줄 데이터 수집을 건너뜁니다.");
-      return;
+    static final String ZONE = "Asia/Seoul";
+
+    private final DaySyncService daySyncService;
+    private final TaskScheduler taskScheduler;
+
+    public SchedulingConfig(DaySyncService daySyncService, TaskScheduler taskScheduler) {
+        this.daySyncService = daySyncService;
+        this.taskScheduler = taskScheduler;
     }
-    logger.info("[스케줄] 분실물/습득물 데이터 수집 시작");
-    try {
-      List<LostItem> lostSaved = lostItemService.collectAndSaveUniqueItems();
-      List<FoundItem> foundSaved = foundItemService.collectAndSaveUniqueItems();
-      logger.info("[스케줄] 동기화 완료: 분실물 {}건, 습득물 신규 {}건", lostSaved.size(), foundSaved.size());
-      // 신규 습득물 → 사용자 키워드 매칭 알림 생성
-      int notified = notificationService.generateForNewFoundItems(foundSaved);
-      logger.info("[스케줄] 키워드 알림 {}건 생성", notified);
-    } catch (Exception e) {
-      logger.error("[스케줄] 분실물/습득물 데이터 수집 중 오류: {}", e.getMessage(), e);
+
+    /**
+     * 기동 직후 최근 7일을 한 번 받는다. 7일치 첫 수집은 수 분 걸리므로 스케줄러 스레드에 넘겨
+     * 기동(main 스레드)과 /actuator/health 를 막지 않는다.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    public void collectOnStartup() {
+        taskScheduler.schedule(this::collectLastWeek, Instant.now());
     }
-  }
+
+    @Scheduled(cron = "0 10 0,6,12,18 * * *", zone = ZONE)
+    public void collectRecentDays() {
+        daySyncService.sync(recentDays(2));
+    }
+
+    @Scheduled(cron = "0 40 3 * * *", zone = ZONE)
+    public void collectLastWeek() {
+        daySyncService.sync(recentDays(7));
+    }
+
+    /** 오늘부터 거슬러 {@code count}일. 최근 날짜를 먼저 받는다. */
+    static List<LocalDate> recentDays(int count) {
+        LocalDate today = LocalDate.now(ZoneId.of(ZONE));
+        return Stream.iterate(today, day -> day.minusDays(1)).limit(count).toList();
+    }
 }

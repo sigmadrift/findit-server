@@ -19,11 +19,12 @@ public class FoundItemJpaRepositoryImpl implements FoundItemJpaRepositoryCustom 
 
     @Override
     @Transactional
-    public void upsertBatch(List<FoundItem> items) {
+    public void upsertBatch(String source, List<FoundItem> items) {
         if (items.isEmpty()) return;
+        // 다른 출처가 먼저 저장한 행은 건드리지 않는다(WHERE). first_seen_at 은 INSERT 기본값으로만 정해진다.
         final String sql = """
-                INSERT INTO found_items (atc_id, fd_prdt_nm, prdt_cl_nm, fd_ymd, fd_sbjt, fd_file_path_img, dep_place, clr_nm, fd_sn)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO found_items (atc_id, fd_prdt_nm, prdt_cl_nm, fd_ymd, fd_sbjt, fd_file_path_img, dep_place, clr_nm, fd_sn, source)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (atc_id) DO UPDATE SET
                   fd_prdt_nm     = EXCLUDED.fd_prdt_nm,
                   prdt_cl_nm     = EXCLUDED.prdt_cl_nm,
@@ -33,6 +34,7 @@ public class FoundItemJpaRepositoryImpl implements FoundItemJpaRepositoryCustom 
                   dep_place      = EXCLUDED.dep_place,
                   clr_nm         = EXCLUDED.clr_nm,
                   fd_sn          = EXCLUDED.fd_sn
+                WHERE found_items.source = EXCLUDED.source
                 """;
         jdbcTemplate.batchUpdate(sql, new BatchPreparedStatementSetter() {
             @Override
@@ -47,6 +49,7 @@ public class FoundItemJpaRepositoryImpl implements FoundItemJpaRepositoryCustom 
                 ps.setString(7, item.getDepPlace());
                 ps.setString(8, item.getClrNm());
                 ps.setString(9, item.getFdSn());
+                ps.setString(10, source);
             }
 
             @Override

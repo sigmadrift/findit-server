@@ -24,7 +24,8 @@ public interface FoundItemRepository {
 
     Page<FoundItem> searchByKeyword(String keyword, Pageable pageable);
 
-    void upsertBatch(List<FoundItem> items);
+    /** 같은 atc_id 가 다른 출처로 이미 있으면 그 행을 그대로 둔다. first_seen_at 은 처음 저장 때만 정해진다. */
+    void upsertBatch(String source, List<FoundItem> items);
 
     /** 주어진 atc_id 들 중 이미 저장돼 있는 것만 반환한다(신규 판별용). */
     List<String> findExistingAtcIds(Collection<String> atcIds);

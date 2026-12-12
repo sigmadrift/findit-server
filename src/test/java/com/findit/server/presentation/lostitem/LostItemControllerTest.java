@@ -4,8 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.findit.server.application.lostitem.dto.LostItemDto;
 import com.findit.server.interceptor.RequestCounterInterceptor;
 import com.findit.server.application.lostitem.LostItemApplicationService;
-import com.findit.server.application.collection.founditem.FoundItemCollectionService;
-import com.findit.server.application.collection.lostitem.LostItemCollectionService;
 import com.findit.server.infrastructure.police.client.PoliceApiClient;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -59,10 +57,6 @@ public class LostItemControllerTest {
   private ObjectMapper objectMapper;
   @Autowired
   private LostItemApplicationService lostItemService;
-  @Autowired
-  private LostItemCollectionService lostItemCollectionService;
-  @Autowired
-  private FoundItemCollectionService foundItemCollectionService;
   @Autowired
   private MappingJackson2HttpMessageConverter jacksonMessageConverter;
   private LostItemDto lostItemDto;
@@ -176,16 +170,6 @@ public class LostItemControllerTest {
     @Bean
     public LostItemApplicationService lostItemService() {
       return Mockito.mock(LostItemApplicationService.class);
-    }
-
-    @Bean
-    public LostItemCollectionService lostItemCollectionService() {
-      return Mockito.mock(LostItemCollectionService.class);
-    }
-
-    @Bean
-    public FoundItemCollectionService foundItemCollectionService() {
-      return Mockito.mock(FoundItemCollectionService.class);
     }
 
     @Bean
