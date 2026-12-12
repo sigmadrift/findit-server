@@ -22,7 +22,7 @@ services:
       retries: 5
 
   findit-app:
-    image: ghcr.io/devyoung-k/findit-server:${IMAGE_TAG:-latest}
+    image: ${IMAGE_NAME:-ghcr.io/sigmadrift/findit-server}:${IMAGE_TAG:-latest}
     container_name: findit-app
     restart: unless-stopped
     depends_on:
