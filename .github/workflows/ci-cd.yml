@@ -80,7 +80,7 @@
         - name: SSH Deploy
           uses: appleboy/ssh-action@v1.0.3
           with:
-            envs: IMAGE_TAG,GHCR_USERNAME,GHCR_PAT,DB_PASSWORD,API_SECURITY_KEY,POLICE_API_SERVICE_KEY,JWT_SECRET,FRONTEND_BASE_URL
+            envs: IMAGE_NAME,IMAGE_TAG,GHCR_USERNAME,GHCR_PAT,DB_PASSWORD,API_SECURITY_KEY,POLICE_API_SERVICE_KEY,JWT_SECRET,FRONTEND_BASE_URL
             host: ${{ secrets.SSH_HOST }}
             username: ${{ secrets.SSH_USER }}
             key: ${{ secrets.SSH_KEY }}
