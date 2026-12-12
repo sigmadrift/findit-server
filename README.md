@@ -12,14 +12,14 @@
 - **Security**: Spring Security (API Key Authentication)
 - **Documentation**: Swagger (SpringDoc)
 - **Monitoring**: Spring Boot Actuator, Micrometer
-- **Cloud & DevOps**: AWS SSM (Parameter Store), Docker
+- **Cloud & DevOps**: Docker
 
 ## ✨ 주요 기능 (Key Features)
 
-- **분실물/습득물 관리**: 분실물 및 습득물 등록, 조회, 검색 API 제공
+- **분실물/습득물 관리**: 분실물 및 습득물 조회, 검색 API 제공
 - **경찰청 API 연동**: 외부 경찰청 데이터베이스와 연동하여 데이터 동기화 (Feature Flag로 제어 가능)
 - **보안 인증**: API Key 기반의 인증 시스템 적용
-- **배포 친화적**: Docker 및 AWS 배포를 고려한 유연한 설정 (`.env`, AWS Parameter Store 연동)
+- **배포 친화적**: Docker 및 AWS 배포를 고려한 유연한 설정 (`.env`)
 - **모니터링**: Actuator 및 Prometheus 연동을 통한 애플리케이션 상태 모니터링
 
 ## 🚀 시작하기 (Getting Started)

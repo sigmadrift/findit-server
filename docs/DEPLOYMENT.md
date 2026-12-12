@@ -3,7 +3,7 @@
 ## 개요
 - 애플리케이션은 Spring Boot 3.x / JDK 21 환경에서 동작합니다.
 - Docker 이미지는 `Dockerfile`을 사용해 빌드하며, 컨테이너 실행 시 `.env` 파일 또는 환경 변수를 통해 설정값을 주입합니다.
-- 비밀 정보는 `.env`를 Git에 커밋하지 말고, AWS Systems Manager Parameter Store 또는 AWS Secrets Manager에 저장한 뒤 EC2에서 가져와 사용하세요.
+- 비밀 정보가 든 `.env`는 Git에 커밋하지 마세요.
 
 ## 1. 로컬 .env 구성
 1. `.env.example`을 복사해 `.env`를 생성합니다.
@@ -11,7 +11,6 @@
    cp .env.example .env
    ```
 2. 데이터베이스 접속 정보, `API_SECURITY_KEY` 등 민감한 값을 실제 값으로 수정합니다.
-3. AWS Systems Manager Parameter Store 사용 시에는 `.env`에서 `AWS_SSM_ENABLED=true`, `AWS_SSM_PARAMETER_PATH=/findit/prod`(예시) 등을 지정해 두고, EC2 IAM Role 또는 자격 증명만 준비하면 애플리케이션이 자동으로 해당 경로의 파라미터를 불러옵니다.
 
 Spring Boot는 `application.properties`의 `spring.config.import=optional:file:.env[.properties]` 설정을 통해 `.env` 파일을 자동으로 읽습니다.
 
@@ -36,11 +35,6 @@ docker run -d \
   -p 8080:8080 \
   findit-server:latest
 ```
-
-### 3-2. AWS Secrets Manager / Parameter Store 연동 예시
-1. EC2 IAM Role 또는 AWS 자격 증명에 Parameter Store 읽기 권한을 부여합니다.
-2. `.env` 또는 환경 변수에서 `AWS_SSM_ENABLED=true`, `AWS_SSM_PARAMETER_PATH=/findit/prod`, `AWS_SSM_REGION=ap-northeast-2` 등을 설정합니다.
-3. 애플리케이션이 기동되면 지정된 경로 하위의 파라미터(`/findit/prod/db/url`, `/findit/prod/db/password` 등)가 자동으로 로드되어 Spring Property로 등록됩니다. 파라미터 이름은 슬래시(`/`) 대신 점(`.`)으로 변환되므로 `SPRING_DATASOURCE_URL` 대신 `/findit/prod/spring/datasource/url`처럼 계층 구조를 사용할 수 있습니다.
 
 ## 4. PostgreSQL 구성
 - AWS RDS 또는 EC2 내 Docker 컨테이너로 PostgreSQL을 운영할 수 있습니다.

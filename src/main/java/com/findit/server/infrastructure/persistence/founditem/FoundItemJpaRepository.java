@@ -17,17 +17,11 @@ public interface FoundItemJpaRepository extends JpaRepository<FoundItem, String>
     
     List<FoundItem> findByPrdtClNm(String prdtClNm);
     
-    Page<FoundItem> findByPrdtClNm(String prdtClNm, Pageable pageable);
-    
     List<FoundItem> findByFdYmdBetween(String start, String end);
-    
-    Page<FoundItem> findByFdYmdBetween(String start, String end, Pageable pageable);
     
     Optional<FoundItem> findByAtcId(String atcId); // 새로운 ID 필드용 메서드 추가
     
     boolean existsByAtcId(String atcId); // 새로운 ID 필드용 메서드 추가
-
-    void deleteByAtcId(String atcId); // Added method for deleting by atcId
 
     @Query("SELECT f.atcId FROM FoundItem f WHERE f.atcId IN :atcIds")
     List<String> findExistingAtcIds(@Param("atcIds") Collection<String> atcIds);
@@ -40,7 +34,4 @@ public interface FoundItemJpaRepository extends JpaRepository<FoundItem, String>
     
     @Query("SELECT f FROM FoundItem f WHERE f.prdtClNm = :prdtClNm AND f.fdYmd >= :startDate")
     List<FoundItem> findRecentFoundItemsByType(@Param("prdtClNm") String prdtClNm, @Param("startDate") String startDate);
-    
-    @Query("SELECT f FROM FoundItem f WHERE f.prdtClNm = :prdtClNm AND f.fdYmd >= :startDate")
-    Page<FoundItem> findRecentFoundItemsByType(@Param("prdtClNm") String prdtClNm, @Param("startDate") String startDate, Pageable pageable);
 }

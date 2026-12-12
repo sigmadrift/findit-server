@@ -16,21 +16,13 @@ public interface LostItemJpaRepository extends JpaRepository<LostItem, String>, 
     
     List<LostItem> findByPrdtClNm(String prdtClNm);
     
-    Page<LostItem> findByPrdtClNm(String prdtClNm, Pageable pageable);
-    
     List<LostItem> findByLstPlaceContaining(String lstPlace);
     
-    Page<LostItem> findByLstPlaceContaining(String lstPlace, Pageable pageable);
-    
     List<LostItem> findByLstYmdBetween(String startYmd, String endYmd);
-    
-    Page<LostItem> findByLstYmdBetween(String startYmd, String endYmd, Pageable pageable);
     
     Optional<LostItem> findByAtcId(String atcId); 
     
     boolean existsByAtcId(String atcId); 
-    
-    void deleteByAtcId(String atcId);
     
     @Query("SELECT l FROM LostItem l WHERE LOWER(l.lstPlace) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(l.lstPrdtNm) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(l.lstSbjt) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(l.prdtClNm) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     List<LostItem> searchByKeyword(@Param("keyword") String keyword);
@@ -40,7 +32,4 @@ public interface LostItemJpaRepository extends JpaRepository<LostItem, String>, 
     
     @Query("SELECT l FROM LostItem l WHERE l.prdtClNm = :itemType AND l.lstYmd >= :startYmd")
     List<LostItem> findRecentLostItemsByType(@Param("itemType") String itemType, @Param("startYmd") String startYmd);
-    
-    @Query("SELECT l FROM LostItem l WHERE l.prdtClNm = :itemType AND l.lstYmd >= :startYmd")
-    Page<LostItem> findRecentLostItemsByType(@Param("itemType") String itemType, @Param("startYmd") String startYmd, Pageable pageable);
 }

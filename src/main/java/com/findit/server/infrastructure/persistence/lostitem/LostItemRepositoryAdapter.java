@@ -33,16 +33,6 @@ public class LostItemRepositoryAdapter implements LostItemRepository {
     }
 
     @Override
-    public LostItem save(LostItem lostItem) {
-        return lostItemJpaRepository.save(lostItem);
-    }
-
-    @Override
-    public void deleteByAtcId(String atcId) {
-        lostItemJpaRepository.deleteByAtcId(atcId);
-    }
-
-    @Override
     public boolean existsByAtcId(String atcId) {
         return lostItemJpaRepository.existsByAtcId(atcId);
     }
@@ -50,21 +40,6 @@ public class LostItemRepositoryAdapter implements LostItemRepository {
     @Override
     public List<LostItem> findByPrdtClNm(String prdtClNm) {
         return lostItemJpaRepository.findByPrdtClNm(prdtClNm);
-    }
-
-    @Override
-    public Page<LostItem> findByPrdtClNm(String prdtClNm, Pageable pageable) {
-        return lostItemJpaRepository.findByPrdtClNm(prdtClNm, pageable);
-    }
-
-    @Override
-    public Page<LostItem> findByLstPlaceContaining(String lstPlace, Pageable pageable) {
-        return lostItemJpaRepository.findByLstPlaceContaining(lstPlace, pageable);
-    }
-
-    @Override
-    public Page<LostItem> findByLstYmdBetween(String startYmd, String endYmd, Pageable pageable) {
-        return lostItemJpaRepository.findByLstYmdBetween(startYmd, endYmd, pageable);
     }
 
     @Override
@@ -80,11 +55,6 @@ public class LostItemRepositoryAdapter implements LostItemRepository {
     @Override
     public List<LostItem> findRecentLostItemsByType(String itemType, String startYmd) {
         return lostItemJpaRepository.findRecentLostItemsByType(itemType, startYmd);
-    }
-
-    @Override
-    public Page<LostItem> findRecentLostItemsByType(String itemType, String startYmd, Pageable pageable) {
-        return lostItemJpaRepository.findRecentLostItemsByType(itemType, startYmd, pageable);
     }
 
     @Override
