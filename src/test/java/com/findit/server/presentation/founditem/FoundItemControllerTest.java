@@ -1,6 +1,5 @@
 package com.findit.server.presentation.founditem;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.findit.server.config.TestMeterRegistryConfig;
 import com.findit.server.application.founditem.dto.FoundItemDto;
 import com.findit.server.application.founditem.FoundItemApplicationService;
@@ -17,7 +16,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -61,9 +59,6 @@ public class FoundItemControllerTest {
 
     @Autowired
     private PoliceApiClient policeApiClient;
-
-    @Autowired
-    private ObjectMapper objectMapper;
 
     private FoundItemDto foundItemDto;
     private List<FoundItemDto> foundItemDtoList;
@@ -153,73 +148,6 @@ public class FoundItemControllerTest {
                 .andExpect(jsonPath("$.data.fdSbjt").value(foundItemDto.fdSbjt()))
                 .andExpect(jsonPath("$.data.clrNm").value(foundItemDto.clrNm()))
                 .andExpect(jsonPath("$.data.fdSn").value(foundItemDto.fdSn()));
-    }
-
-    @Test
-    void createFoundItem() throws Exception {
-        when(foundItemService.createFoundItem(any(FoundItemDto.class))).thenReturn(foundItemDto);
-
-        mockMvc.perform(post("/api/found-items")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(foundItemDto)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.message").value("등록 성공"))
-                .andExpect(jsonPath("$.data.atcId").value(foundItemDto.atcId()))
-                .andExpect(jsonPath("$.data.fdPrdtNm").value(foundItemDto.fdPrdtNm()))
-                .andExpect(jsonPath("$.data.prdtClNm").value(foundItemDto.prdtClNm()))
-                .andExpect(jsonPath("$.data.depPlace").value(foundItemDto.depPlace()))
-                .andExpect(jsonPath("$.data.fdYmd").value(fixedDateTime.toLocalDate().toString()))
-                .andExpect(jsonPath("$.data.fdSbjt").value(foundItemDto.fdSbjt()))
-                .andExpect(jsonPath("$.data.clrNm").value(foundItemDto.clrNm()))
-                .andExpect(jsonPath("$.data.fdSn").value(foundItemDto.fdSn()));
-    }
-
-    @Test
-    void updateFoundItem() throws Exception {
-        when(foundItemService.updateFoundItem(eq("F_TEST_ATC_ID_1"), any(FoundItemDto.class))).thenReturn(foundItemDto);
-
-        mockMvc.perform(put("/api/found-items/F_TEST_ATC_ID_1")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(foundItemDto)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.message").value("수정 성공"))
-                .andExpect(jsonPath("$.data.atcId").value(foundItemDto.atcId()))
-                .andExpect(jsonPath("$.data.fdPrdtNm").value(foundItemDto.fdPrdtNm()))
-                .andExpect(jsonPath("$.data.prdtClNm").value(foundItemDto.prdtClNm()))
-                .andExpect(jsonPath("$.data.depPlace").value(foundItemDto.depPlace()))
-                .andExpect(jsonPath("$.data.fdYmd").value(fixedDateTime.toLocalDate().toString()))
-                .andExpect(jsonPath("$.data.fdSbjt").value(foundItemDto.fdSbjt()))
-                .andExpect(jsonPath("$.data.clrNm").value(foundItemDto.clrNm()))
-                .andExpect(jsonPath("$.data.fdSn").value(foundItemDto.fdSn()));
-    }
-
-    @Test
-    void findByItemType() throws Exception {
-        Page<FoundItemDto> pagedResponse = new PageImpl<>(Arrays.asList(foundItemDto), PageRequest.of(0, 20), 1);
-
-        when(foundItemService.findByItemType(eq("전자기기"), any(Integer.class), any(Integer.class)))
-                .thenReturn(pagedResponse);
-
-        mockMvc.perform(get("/api/found-items/type/전자기기")
-                .param("page", "0")
-                .param("size", "20"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data", hasSize(1)))
-                .andExpect(jsonPath("$.data[0].atcId").value(foundItemDto.atcId()))
-                .andExpect(jsonPath("$.data[0].fdPrdtNm").value(foundItemDto.fdPrdtNm()))
-                .andExpect(jsonPath("$.data[0].prdtClNm").value(foundItemDto.prdtClNm()))
-                .andExpect(jsonPath("$.data[0].depPlace").value(foundItemDto.depPlace()))
-                .andExpect(jsonPath("$.data[0].fdYmd").value(fixedDateTime.toLocalDate().toString()))
-                .andExpect(jsonPath("$.data[0].fdSbjt").value(foundItemDto.fdSbjt()))
-                .andExpect(jsonPath("$.data[0].clrNm").value(foundItemDto.clrNm()))
-                .andExpect(jsonPath("$.data[0].fdSn").value(foundItemDto.fdSn()))
-                .andExpect(jsonPath("$.page").value(0))
-                .andExpect(jsonPath("$.size").value(20))
-                .andExpect(jsonPath("$.totalElements").value(1))
-                .andExpect(jsonPath("$.totalPages").value(1));
     }
 
     @Test

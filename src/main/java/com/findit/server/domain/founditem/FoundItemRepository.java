@@ -16,17 +16,9 @@ public interface FoundItemRepository {
 
     Optional<FoundItem> findByAtcId(String atcId);
 
-    FoundItem save(FoundItem foundItem);
-
-    void deleteByAtcId(String atcId);
-
     boolean existsByAtcId(String atcId);
 
     List<FoundItem> findByPrdtClNm(String prdtClNm);
-
-    Page<FoundItem> findByPrdtClNm(String prdtClNm, Pageable pageable);
-
-    Page<FoundItem> findByFdYmdBetween(String start, String end, Pageable pageable);
 
     List<FoundItem> searchByKeyword(String keyword);
 
@@ -38,6 +30,4 @@ public interface FoundItemRepository {
     List<String> findExistingAtcIds(Collection<String> atcIds);
 
     List<FoundItem> findRecentFoundItemsByType(String itemType, String startDate);
-
-    Page<FoundItem> findRecentFoundItemsByType(String itemType, String startDate, Pageable pageable);
 }

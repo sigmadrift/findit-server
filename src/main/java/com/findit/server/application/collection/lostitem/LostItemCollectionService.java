@@ -7,10 +7,7 @@ import com.findit.server.infrastructure.police.mapper.DataValidator;
 import com.findit.server.infrastructure.police.mapper.LostItemMapper;
 import com.findit.server.domain.lostitem.LostItemRepository;
 import com.findit.server.infrastructure.police.client.PoliceApiClient;
-import io.micrometer.core.annotation.Timed;
-import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
-import io.micrometer.core.instrument.Timer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -38,10 +35,6 @@ public class LostItemCollectionService {
   private final LostItemRepository repository;
   private final LostItemMapper mapper;
   private final DataValidator validator;
-  private final Counter lostItemsFetchedCounter;
-  private final Counter lostItemsSavedCounter;
-  private final Counter lostItemsInvalidCounter;
-  private final Timer fetchTimer;
   private final ObjectMapper objectMapper;
   
   /**
@@ -64,94 +57,9 @@ public class LostItemCollectionService {
     this.repository = repository;
     this.mapper = mapper;
     this.validator = validator;
-    
-    // 메트릭 등록
-    this.lostItemsFetchedCounter = registry.counter("api.lost_items.fetched");
-    this.lostItemsSavedCounter = registry.counter("api.lost_items.saved");
-    this.lostItemsInvalidCounter = registry.counter("api.lost_items.invalid");
-    this.fetchTimer = registry.timer("api.lost_items.fetch_duration");
     // JSON 로깅용 ObjectMapper: null일 경우 기본 인스턴스 사용
     this.objectMapper = (objectMapper != null ? objectMapper
       : new com.fasterxml.jackson.databind.ObjectMapper());
-  }
-  
-  /**
-   * 경찰청 API에서 새로운 분실물 데이터를 가져와 저장
-   *
-   * @return 저장된 분실물 목록
-   */
-  @Timed(value = "lost_items.collection", description = "Time taken to collect lost items")
-  public List<LostItem> fetchAndSaveNewItems() {
-    if (!apiClient.isEnabled()) {
-      logger.info("Police API 비활성화 상태로 분실물 신규 수집을 건너뜁니다.");
-      return new ArrayList<>();
-    }
-    logger.info("Fetching new lost items from Police API");
-    
-    return fetchTimer.record(() -> {
-      int totalSaved = 0;
-      List<LostItem> savedItems = new ArrayList<>();
-      
-      try {
-        // 날짜 범위 설정
-        String endYmdStr = LocalDate.now().minusDays(1).format(DateTimeFormatter.BASIC_ISO_DATE);
-        String startYmdStr = LocalDate.now().minusDays(7).format(DateTimeFormatter.BASIC_ISO_DATE);
-        // API 호출 및 응답 처리
-        PoliceApiLostItemResponse response = apiClient.fetchLostItems(1, 100, startYmdStr,
-          endYmdStr);
-        try {
-          String json = objectMapper.writeValueAsString(response);
-          logger.info("[분실물 DTO JSON]: {}", json);
-        } catch (JsonProcessingException e) {
-          logger.error("분실물 DTO JSON 변환 오류: {}", e.getMessage(), e);
-        }
-        List<PoliceApiLostItem> lostItems = response.getItems();
-        logger.info("[분실물] API에서 받은 총 데이터 수: {}건", lostItems.size());
-        if (!lostItems.isEmpty()) {
-          lostItemsFetchedCounter.increment(lostItems.size());
-          List<LostItem> mappedItems = mapper.mapList(lostItems);
-          savedItems = saveItems(mappedItems);
-          totalSaved = savedItems.size();
-          lostItemsSavedCounter.increment(totalSaved);
-          
-          logger.info("[분실물] 신규 수집 저장 완료: {}건", totalSaved);
-          return savedItems;
-        } else {
-          logger.warn("[분실물] API에서 빈 목록을 반환했습니다.");
-        }
-      } catch (org.springframework.web.client.HttpClientErrorException.TooManyRequests e) {
-        logger.error("Too many requests error fetching lost items: {}", e.getMessage(), e);
-      } catch (Exception e) {
-        logger.error("Error fetching or saving lost items: {}", e.getMessage(), e);
-      }
-      return savedItems;
-    });
-  }
-  
-  /**
-   * 분실물 데이터를 처리하고 저장
-   *
-   * @param items 처리할 분실물 목록
-   * @return 저장된 분실물 목록
-   */
-  private List<LostItem> saveItems(List<LostItem> items) {
-    List<LostItem> savedItems = new ArrayList<>();
-    
-    for (LostItem item : items) {
-      if (!validator.isValidLostItem(item)) {
-        logger.warn("Skipping invalid lost item: {}", item.getAtcId());
-        lostItemsInvalidCounter.increment();
-        continue;
-      }
-      
-      // 중복 검사
-      if (!repository.existsByAtcId(item.getAtcId())) {
-        LostItem savedItem = repository.save(item);
-        savedItems.add(savedItem);
-      }
-    }
-    
-    return savedItems;
   }
   
   /**

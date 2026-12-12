@@ -148,62 +148,6 @@ public class LostItemControllerTest {
   }
 
   @Test
-  void createLostItem() throws Exception {
-    when(lostItemService.createLostItem(any(LostItemDto.class))).thenReturn(lostItemDto);
-
-    mockMvc.perform(post("/api/lost-items")
-        .contentType(MediaType.APPLICATION_JSON)
-        .content(objectMapper.writeValueAsString(lostItemDto)))
-      .andDo(print())
-      .andExpect(status().isCreated())
-      .andExpect(jsonPath("$.success").value(true))
-      .andExpect(jsonPath("$.message").value("Lost item created successfully"))
-      .andExpect(jsonPath("$.data.atcId").value(lostItemDto.atcId()))
-      .andExpect(jsonPath("$.data.prdtClNm").value(lostItemDto.prdtClNm()))
-      .andExpect(jsonPath("$.data.lstYmd").value(fixedDateYmd))
-      .andExpect(jsonPath("$.data.lstPlace").value(lostItemDto.lstPlace()));
-  }
-
-  @Test
-  void updateLostItem() throws Exception {
-    when(lostItemService.updateLostItem(eq("L_TEST_ATC_ID_1"), any(LostItemDto.class))).thenReturn(lostItemDto);
-
-    mockMvc.perform(put("/api/lost-items/L_TEST_ATC_ID_1")
-        .contentType(MediaType.APPLICATION_JSON)
-        .content(objectMapper.writeValueAsString(lostItemDto)))
-      .andDo(print())
-      .andExpect(status().isOk())
-      .andExpect(jsonPath("$.success").value(true))
-      .andExpect(jsonPath("$.message").value("Lost item updated successfully"))
-      .andExpect(jsonPath("$.data.atcId").value(lostItemDto.atcId()))
-      .andExpect(jsonPath("$.data.prdtClNm").value(lostItemDto.prdtClNm()))
-      .andExpect(jsonPath("$.data.lstYmd").value(fixedDateYmd))
-      .andExpect(jsonPath("$.data.lstPlace").value(lostItemDto.lstPlace()));
-  }
-
-  @Test
-  void findByItemType() throws Exception {
-    Page<LostItemDto> pagedResponse = new PageImpl<>(Collections.singletonList(lostItemDto),
-      PageRequest.of(0, 20), 1);
-
-    when(lostItemService.findByPrdtClNm(eq("전자기기"), any(Integer.class), any(Integer.class)))
-      .thenReturn(pagedResponse);
-
-    mockMvc.perform(get("/api/lost-items/prdt-cl-nm/전자기기")
-        .param("page", "0")
-        .param("size", "20"))
-      .andExpect(status().isOk())
-      .andExpect(jsonPath("$.success").value(true))
-      .andExpect(jsonPath("$.data", hasSize(1)))
-      .andExpect(jsonPath("$.data[0].prdtClNm").value("전자기기"))
-      .andExpect(jsonPath("$.data[0].lstYmd").value(fixedDateYmd))
-      .andExpect(jsonPath("$.page").value(0))
-      .andExpect(jsonPath("$.size").value(20))
-      .andExpect(jsonPath("$.totalElements").value(1))
-      .andExpect(jsonPath("$.totalPages").value(1));
-  }
-
-  @Test
   void searchByKeyword() throws Exception {
     Page<LostItemDto> pagedResponse = new PageImpl<>(Collections.singletonList(lostItemDto),
       PageRequest.of(0, 20), 1);

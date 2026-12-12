@@ -15,27 +15,15 @@ public interface LostItemRepository {
 
     Optional<LostItem> findByAtcId(String atcId);
 
-    LostItem save(LostItem lostItem);
-
-    void deleteByAtcId(String atcId);
-
     boolean existsByAtcId(String atcId);
 
     List<LostItem> findByPrdtClNm(String prdtClNm);
-
-    Page<LostItem> findByPrdtClNm(String prdtClNm, Pageable pageable);
-
-    Page<LostItem> findByLstPlaceContaining(String lstPlace, Pageable pageable);
-
-    Page<LostItem> findByLstYmdBetween(String startYmd, String endYmd, Pageable pageable);
 
     List<LostItem> searchByKeyword(String keyword);
 
     Page<LostItem> searchByKeyword(String keyword, Pageable pageable);
 
     List<LostItem> findRecentLostItemsByType(String itemType, String startYmd);
-
-    Page<LostItem> findRecentLostItemsByType(String itemType, String startYmd, Pageable pageable);
 
     void upsertBatch(List<LostItem> items);
 }

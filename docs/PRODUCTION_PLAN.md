@@ -98,6 +98,8 @@ Flyway 스크립트를 검증할 수단이 없으면 이후 모든 스키마 변
 - [ ] 변경 2: `JwtAuthenticationFilter`가 `users.token_version`을 조회해 `ver` 클레임과 비교한다. 다르거나 사용자가 없으면 인증을 세팅하지 않는다.
 - [ ] 변경 3: `/actuator/**` 전체 공개를 `/actuator/health`만 공개로 줄인다. `prometheus`와 `metrics`는 컨테이너 내부에서만 접근한다.
 - [ ] 변경 4: `AuthRateLimitFilter`가 `X-Forwarded-For`를 직접 읽지 않는다. `server.forward-headers-strategy=native`와 `getRemoteAddr()`를 쓴다. 만료된 윈도우를 주기적으로 지운다. `POST /api/auth/signup`은 시간당 5회, 공개 조회는 분당 120회로 제한한다.
+- [ ] 변경(PR 2에서 발견): `GlobalExceptionHandler`의 `Exception` 처리기가 없는 경로(404)와 허용되지 않는 메서드(405)를 500으로 바꾼다. 두 예외를 원래 상태 코드로 돌려준다.
+- [ ] 변경(PR 2에서 발견): `permitAll`의 `/v3/api-docs/**`가 실제 문서 경로 `/api-docs`와 다르다. 운영에서 API 문서를 공개할지 정하고 경로를 맞춘다.
 - [ ] 결과: 키 없이 조회가 되고, 로그아웃한 토큰은 즉시 401이 된다.
 - [ ] 단위: 로그아웃, 비밀번호 변경, 탈퇴 각각의 뒤에 기존 액세스 토큰으로 `GET /api/auth/me`를 부르면 401이다. 헤더 없는 `GET /api/found-items`는 200이다. `GET /actuator/prometheus`는 401이다.
 - [ ] 실물: 운영과 같은 프록시 뒤에서 `X-Forwarded-For`를 바꿔 가며 로그인을 11번 시도한다. 11번째가 429다.

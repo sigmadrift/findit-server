@@ -34,16 +34,6 @@ public class FoundItemRepositoryAdapter implements FoundItemRepository {
     }
 
     @Override
-    public FoundItem save(FoundItem foundItem) {
-        return foundItemJpaRepository.save(foundItem);
-    }
-
-    @Override
-    public void deleteByAtcId(String atcId) {
-        foundItemJpaRepository.deleteByAtcId(atcId);
-    }
-
-    @Override
     public boolean existsByAtcId(String atcId) {
         return foundItemJpaRepository.existsByAtcId(atcId);
     }
@@ -51,16 +41,6 @@ public class FoundItemRepositoryAdapter implements FoundItemRepository {
     @Override
     public List<FoundItem> findByPrdtClNm(String prdtClNm) {
         return foundItemJpaRepository.findByPrdtClNm(prdtClNm);
-    }
-
-    @Override
-    public Page<FoundItem> findByPrdtClNm(String prdtClNm, Pageable pageable) {
-        return foundItemJpaRepository.findByPrdtClNm(prdtClNm, pageable);
-    }
-
-    @Override
-    public Page<FoundItem> findByFdYmdBetween(String start, String end, Pageable pageable) {
-        return foundItemJpaRepository.findByFdYmdBetween(start, end, pageable);
     }
 
     @Override
@@ -91,8 +71,4 @@ public class FoundItemRepositoryAdapter implements FoundItemRepository {
         return foundItemJpaRepository.findRecentFoundItemsByType(itemType, startDate);
     }
 
-    @Override
-    public Page<FoundItem> findRecentFoundItemsByType(String itemType, String startDate, Pageable pageable) {
-        return foundItemJpaRepository.findRecentFoundItemsByType(itemType, startDate, pageable);
-    }
 }
