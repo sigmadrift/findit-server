@@ -55,7 +55,7 @@ public class DatabaseConfigTest {
         try (Connection connection = dataSource.getConnection()) {
             String dbUrl = connection.getMetaData().getURL();
             logger.info("DataSource URL: {}", dbUrl);
-            assertEquals("jdbc:h2:mem:testdb", dbUrl, "DataSource URL should be for H2 in-memory DB.");
+            assertEquals("PostgreSQL", connection.getMetaData().getDatabaseProductName(), "DataSource should be PostgreSQL.");
         } catch (SQLException e) {
             logger.error("SQLException while getting DataSource metadata", e);
             throw new RuntimeException(e);

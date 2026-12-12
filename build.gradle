@@ -23,6 +23,9 @@ repositories {
     mavenCentral()
 }
 
+// Boot 3.2.5가 고르는 Testcontainers 1.19.7은 Docker API 1.32로 고정돼 최신 Docker 엔진(최소 1.40)에서 실패한다
+ext['testcontainers.version'] = '1.21.4'
+
 dependencies {
     // AWS SDK BOM으로 버전 관리
     implementation platform('software.amazon.awssdk:bom:2.25.16')
@@ -59,7 +62,7 @@ dependencies {
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     implementation 'org.postgresql:postgresql'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testImplementation 'com.h2database:h2:2.2.220'
+    testImplementation 'org.testcontainers:postgresql'
     testImplementation 'org.springframework.security:spring-security-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     // Swagger 의존성 추가
