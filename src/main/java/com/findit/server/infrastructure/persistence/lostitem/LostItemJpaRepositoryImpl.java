@@ -19,11 +19,12 @@ public class LostItemJpaRepositoryImpl implements LostItemJpaRepositoryCustom {
 
     @Override
     @Transactional
-    public void upsertBatch(List<LostItem> items) {
+    public void upsertBatch(String source, List<LostItem> items) {
         if (items.isEmpty()) return;
+        // 다른 출처가 먼저 저장한 행은 건드리지 않는다(WHERE).
         final String sql = """
-                INSERT INTO lost_items (atc_id, prdt_cl_nm, lst_place, lst_ymd, lst_prdt_nm, lst_sbjt, rnum)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO lost_items (atc_id, prdt_cl_nm, lst_place, lst_ymd, lst_prdt_nm, lst_sbjt, rnum, source)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (atc_id) DO UPDATE SET
                   prdt_cl_nm = EXCLUDED.prdt_cl_nm,
                   lst_place  = EXCLUDED.lst_place,
@@ -31,6 +32,7 @@ public class LostItemJpaRepositoryImpl implements LostItemJpaRepositoryCustom {
                   lst_prdt_nm= EXCLUDED.lst_prdt_nm,
                   lst_sbjt   = EXCLUDED.lst_sbjt,
                   rnum       = EXCLUDED.rnum
+                WHERE lost_items.source = EXCLUDED.source
                 """;
         jdbcTemplate.batchUpdate(sql, new BatchPreparedStatementSetter() {
             @Override
@@ -43,6 +45,7 @@ public class LostItemJpaRepositoryImpl implements LostItemJpaRepositoryCustom {
                 ps.setString(5, item.getLstPrdtNm());
                 ps.setString(6, item.getLstSbjt());
                 ps.setString(7, item.getRnum());
+                ps.setString(8, source);
             }
 
             @Override

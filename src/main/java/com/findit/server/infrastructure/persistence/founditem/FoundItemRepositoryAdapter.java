@@ -54,8 +54,8 @@ public class FoundItemRepositoryAdapter implements FoundItemRepository {
     }
 
     @Override
-    public void upsertBatch(List<FoundItem> items) {
-        foundItemJpaRepository.upsertBatch(items);
+    public void upsertBatch(String source, List<FoundItem> items) {
+        foundItemJpaRepository.upsertBatch(source, items);
     }
 
     @Override

@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -58,7 +59,15 @@ public class LostItemRepositoryAdapter implements LostItemRepository {
     }
 
     @Override
-    public void upsertBatch(List<LostItem> items) {
-        lostItemJpaRepository.upsertBatch(items);
+    public void upsertBatch(String source, List<LostItem> items) {
+        lostItemJpaRepository.upsertBatch(source, items);
+    }
+
+    @Override
+    public List<String> findExistingAtcIds(Collection<String> atcIds) {
+        if (atcIds.isEmpty()) {
+            return List.of();
+        }
+        return lostItemJpaRepository.findExistingAtcIds(atcIds);
     }
 }
