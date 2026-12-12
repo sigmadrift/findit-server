@@ -23,6 +23,9 @@ repositories {
     mavenCentral()
 }
 
+// Boot 3.2.5가 고르는 Testcontainers 1.19.7은 Docker API 1.32로 고정돼 최신 Docker 엔진(최소 1.40)에서 실패한다
+ext['testcontainers.version'] = '1.21.4'
+
 dependencies {
     // AWS SDK BOM으로 버전 관리
     implementation platform('software.amazon.awssdk:bom:2.25.16')
