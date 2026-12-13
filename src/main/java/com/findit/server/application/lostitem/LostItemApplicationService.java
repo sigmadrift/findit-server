@@ -16,12 +16,14 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class LostItemApplicationService {
 
+    /** 목록과 검색이 함께 쓰는 순서. 분실일 최신순, 같은 날은 atcId 역순. */
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "lstYmd", "atcId");
+
     private final LostItemRepository lostItemRepository;
 
     @Transactional(readOnly = true)
     public Page<LostItemDto> getAllLostItems(int page, int size) {
-        Pageable pageable = pageOf(page, size, Sort.by(Sort.Direction.DESC, "lstYmd", "atcId"));
-        return lostItemRepository.findAll(pageable)
+        return lostItemRepository.findAll(newestFirst(page, size))
             .map(LostItemDto::fromEntity);
     }
 
@@ -34,16 +36,11 @@ public class LostItemApplicationService {
 
     @Transactional(readOnly = true)
     public Page<LostItemDto> searchByKeyword(String keyword, int page, int size) {
-        Pageable pageable = pageOf(page, size);
-        return lostItemRepository.searchByKeyword(keyword, pageable)
+        return lostItemRepository.searchByKeyword(keyword, newestFirst(page, size))
             .map(LostItemDto::fromEntity);
     }
 
-    private Pageable pageOf(int page, int size) {
-        return PageRequest.of(page, size);
-    }
-
-    private Pageable pageOf(int page, int size, Sort sort) {
-        return PageRequest.of(page, size, sort);
+    private static Pageable newestFirst(int page, int size) {
+        return PageRequest.of(page, size, NEWEST_FIRST);
     }
 }

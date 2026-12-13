@@ -46,6 +46,10 @@ public class FoundItem {
     @Column(name = "fd_sn", length = 50)
     private String fdSn;
 
+    /** DB 가 채우는 생성 열(V11). 검색 쿼리만 쓴다. */
+    @Column(name = "search_text", columnDefinition = "TEXT", insertable = false, updatable = false)
+    private String searchText;
+
     protected FoundItem() {
         // for JPA
     }

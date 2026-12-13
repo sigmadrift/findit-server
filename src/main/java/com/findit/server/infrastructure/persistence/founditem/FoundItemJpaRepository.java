@@ -32,11 +32,8 @@ public interface FoundItemJpaRepository extends JpaRepository<FoundItem, String>
     @Query(value = "DELETE FROM found_items WHERE source = :source AND atc_id IN (:atcIds)", nativeQuery = true)
     int deleteBySource(@Param("source") String source, @Param("atcIds") Collection<String> atcIds);
     
-    @Query("SELECT f FROM FoundItem f WHERE LOWER(f.fdSbjt) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(f.depPlace) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(f.fdPrdtNm) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(f.prdtClNm) LIKE LOWER(CONCAT('%', :keyword, '%'))")
-    List<FoundItem> searchByKeyword(@Param("keyword") String keyword);
-
-    @Query("SELECT f FROM FoundItem f WHERE LOWER(f.fdSbjt) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(f.depPlace) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(f.fdPrdtNm) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(f.prdtClNm) LIKE LOWER(CONCAT('%', :keyword, '%'))")
-    Page<FoundItem> searchByKeyword(@Param("keyword") String keyword, Pageable pageable);
+    @Query("SELECT f FROM FoundItem f WHERE f.searchText LIKE :pattern ESCAPE '\\'")
+    Page<FoundItem> searchByPattern(@Param("pattern") String pattern, Pageable pageable);
     
     @Query("SELECT f FROM FoundItem f WHERE f.prdtClNm = :prdtClNm AND f.fdYmd >= :startDate")
     List<FoundItem> findRecentFoundItemsByType(@Param("prdtClNm") String prdtClNm, @Param("startDate") String startDate);

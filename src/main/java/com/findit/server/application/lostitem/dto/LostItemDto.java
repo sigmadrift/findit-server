@@ -18,7 +18,10 @@ public record LostItemDto(
     String lstYmd,
 
     @Schema(description = "경찰청 API 결과 순번", example = "1")
-    String rnum
+    String rnum,
+
+    @Schema(description = "분실물품명. 신고 내용(lstSbjt)은 신고자가 쓴 개인정보가 섞일 수 있어 내지 않는다.", example = "마뗑킴 지갑")
+    String lstPrdtNm
 ) {
 
     public static LostItemDto fromEntity(LostItem lostItem) {
@@ -30,7 +33,8 @@ public record LostItemDto(
             lostItem.getPrdtClNm(),
             lostItem.getLstPlace(),
             lostItem.getLstYmd(),
-            lostItem.getRnum()
+            lostItem.getRnum(),
+            lostItem.getLstPrdtNm()
         );
     }
 }

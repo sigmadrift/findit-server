@@ -20,8 +20,6 @@ public interface LostItemRepository {
 
     List<LostItem> findByPrdtClNm(String prdtClNm);
 
-    List<LostItem> searchByKeyword(String keyword);
-
     Page<LostItem> searchByKeyword(String keyword, Pageable pageable);
 
     List<LostItem> findRecentLostItemsByType(String itemType, String startYmd);
