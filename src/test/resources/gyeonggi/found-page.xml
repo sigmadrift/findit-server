@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<AcqustnThngInq>
+  <head>
+    <list_total_count>209</list_total_count>
+    <RESULT>
+      <CODE>INFO-000</CODE>
+      <MESSAGE>정상 처리되었습니다.</MESSAGE>
+    </RESULT>
+    <api_version>1.0v</api_version>
+  </head>
+  <row>
+    <MANAGE_ID>F2026121100004059</MANAGE_ID>
+    <COLOR_NM>화이트(흰)</COLOR_NM>
+    <CUSTODY_PLC>신도지구대</CUSTODY_PLC>
+    <ACQUSTN_THNG_PHOTO_URL>https://minwon24.police.go.kr/images/sub/img02_no_img.gif</ACQUSTN_THNG_PHOTO_URL>
+    <THNG_DTLS>현금</THNG_DTLS>
+    <NOTI_CONT>현금(화이트(흰)색)을 습득하여 보관하고 있습니다.</NOTI_CONT>
+    <ACQUSTN_ID>2</ACQUSTN_ID>
+    <ACQUSTN_DE>20261210</ACQUSTN_DE>
+    <THNG_CLASS_NM>현금 &gt; 현금</THNG_CLASS_NM>
+    <SN_ID>79</SN_ID>
+  </row>
+  <row>
+    <MANAGE_ID>F2026121100003471</MANAGE_ID>
+    <COLOR_NM>기타</COLOR_NM>
+    <CUSTODY_PLC>시흥경찰서</CUSTODY_PLC>
+    <ACQUSTN_THNG_PHOTO_URL>https://minwon24.police.go.kr/images/sub/img02_no_img.gif</ACQUSTN_THNG_PHOTO_URL>
+    <THNG_DTLS>기타물품</THNG_DTLS>
+    <NOTI_CONT>기타물품(기타색)을 습득하여 보관하고 있습니다.</NOTI_CONT>
+    <ACQUSTN_ID>1</ACQUSTN_ID>
+    <ACQUSTN_DE>20261210</ACQUSTN_DE>
+    <THNG_CLASS_NM>기타물품 &gt; 기타</THNG_CLASS_NM>
+    <SN_ID>166</SN_ID>
+  </row>
+  <row>
+    <MANAGE_ID>F2026121100003508</MANAGE_ID>
+    <COLOR_NM>화이트(흰)</COLOR_NM>
+    <CUSTODY_PLC>퇴촌파출소</CUSTODY_PLC>
+    <ACQUSTN_THNG_PHOTO_URL>https://minwon24.police.go.kr/lost112/find/getOpenapiAttachFileImage/F2026121100003508/1/C2026121100538765/1.do</ACQUSTN_THNG_PHOTO_URL>
+    <THNG_DTLS>갤럭시 핸드폰, 농협신용카드</THNG_DTLS>
+    <NOTI_CONT>갤럭시 핸드폰, 농협신용카드(화이트(흰)색)을 습득하여 보관하고 있습니다.</NOTI_CONT>
+    <ACQUSTN_ID>1</ACQUSTN_ID>
+    <ACQUSTN_DE>20261210</ACQUSTN_DE>
+    <THNG_CLASS_NM>휴대폰 &gt; 삼성휴대폰</THNG_CLASS_NM>
+    <SN_ID>154</SN_ID>
+  </row>
+  <row>
+    <MANAGE_ID>F2026121100001885</MANAGE_ID>
+    <COLOR_NM>화이트(흰)</COLOR_NM>
+    <CUSTODY_PLC>이천경찰서</CUSTODY_PLC>
+    <ACQUSTN_THNG_PHOTO_URL>https://minwon24.police.go.kr/images/sub/img02_no_img.gif</ACQUSTN_THNG_PHOTO_URL>
+    <THNG_DTLS>티머니 교통카드 1매</THNG_DTLS>
+    <NOTI_CONT>티머니 교통카드 1매(화이트(흰)색)을 습득하여 보관하고 있습니다.</NOTI_CONT>
+    <ACQUSTN_ID>3</ACQUSTN_ID>
+    <ACQUSTN_DE>20261210</ACQUSTN_DE>
+    <THNG_CLASS_NM>카드 &gt; 교통카드</THNG_CLASS_NM>
+    <SN_ID>323</SN_ID>
+  </row>
+  <row>
+    <MANAGE_ID>F2026121100001885</MANAGE_ID>
+    <COLOR_NM>화이트(흰)</COLOR_NM>
+    <CUSTODY_PLC>이천경찰서</CUSTODY_PLC>
+    <ACQUSTN_THNG_PHOTO_URL>https://minwon24.police.go.kr/images/sub/img02_no_img.gif</ACQUSTN_THNG_PHOTO_URL>
+    <THNG_DTLS>외국인등록증</THNG_DTLS>
+    <NOTI_CONT>외국인등록증(화이트(흰)색)을 습득하여 보관하고 있습니다.</NOTI_CONT>
+    <ACQUSTN_ID>2</ACQUSTN_ID>
+    <ACQUSTN_DE>20261210</ACQUSTN_DE>
+    <THNG_CLASS_NM>증명서 &gt; 신분증</THNG_CLASS_NM>
+    <SN_ID>324</SN_ID>
+  </row>
+  <row>
+    <MANAGE_ID>F2026121100001885</MANAGE_ID>
+    <COLOR_NM>그레이(회)</COLOR_NM>
+    <CUSTODY_PLC>이천경찰서</CUSTODY_PLC>
+    <ACQUSTN_THNG_PHOTO_URL>https://minwon24.police.go.kr/images/sub/img02_no_img.gif</ACQUSTN_THNG_PHOTO_URL>
+    <THNG_DTLS>Matin Kim 카드지갑</THNG_DTLS>
+    <NOTI_CONT>Matin Kim 카드지갑(그레이(회)색)을 습득하여 보관하고 있습니다.</NOTI_CONT>
+    <ACQUSTN_ID>1</ACQUSTN_ID>
+    <ACQUSTN_DE>20261210</ACQUSTN_DE>
+    <THNG_CLASS_NM>지갑 &gt; 여성용 지갑</THNG_CLASS_NM>
+    <SN_ID>325</SN_ID>
+  </row>
+</AcqustnThngInq>
+

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<LsThngInq>
+  <head>
+    <list_total_count>140</list_total_count>
+    <RESULT>
+      <CODE>INFO-000</CODE>
+      <MESSAGE>정상 처리되었습니다.</MESSAGE>
+    </RESULT>
+    <api_version>1.0v</api_version>
+  </head>
+  <row>
+    <MANAGE_ID>L2026121100001135</MANAGE_ID>
+    <LS_PLC>길거리</LS_PLC>
+    <LS_THNG_DTLS>보테가베네타 카드지갑</LS_THNG_DTLS>
+    <NOTI_CONT>지갑 분실</NOTI_CONT>
+    <LS_DE>20261210</LS_DE>
+    <THNG_CLASS_NM>지갑 &gt; 남성용 지갑</THNG_CLASS_NM>
+    <SN_ID>83</SN_ID>
+  </row>
+  <row>
+    <MANAGE_ID>L2026121100001082</MANAGE_ID>
+    <LS_PLC>르보아시티-그란비아스타까지</LS_PLC>
+    <LS_THNG_DTLS>마뗑킴 지갑</LS_THNG_DTLS>
+    <NOTI_CONT>마뗑킴 지갑(안에 카드3장)</NOTI_CONT>
+    <LS_DE>20261210</LS_DE>
+    <THNG_CLASS_NM>지갑 &gt; 여성용 지갑</THNG_CLASS_NM>
+    <SN_ID>89</SN_ID>
+  </row>
+  <row>
+    <MANAGE_ID>L2026121100001041</MANAGE_ID>
+    <LS_PLC>불상</LS_PLC>
+    <LS_THNG_DTLS>여권</LS_THNG_DTLS>
+    <NOTI_CONT>여권(에메랄드(선녹)색)을 분실하였습니다.</NOTI_CONT>
+    <LS_DE>20261210</LS_DE>
+    <THNG_CLASS_NM>증명서 &gt; 여권</THNG_CLASS_NM>
+    <SN_ID>95</SN_ID>
+  </row>
+</LsThngInq>
+

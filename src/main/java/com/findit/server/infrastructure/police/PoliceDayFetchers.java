@@ -59,7 +59,7 @@ public class PoliceDayFetchers {
     }
 
     /** 원본 한 건의 형식 오류가 그날 수집 전체를 실패로 만들지 않도록 건 단위로 거른다. */
-    private static <S, T> List<T> normalize(List<S> raw, Function<S, T> mapper) {
+    static <S, T> List<T> normalize(List<S> raw, Function<S, T> mapper) {
         return raw.stream().map(source -> {
             try {
                 return mapper.apply(source);

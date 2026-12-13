@@ -12,6 +12,13 @@
    ```
 2. 데이터베이스 접속 정보, `API_SECURITY_KEY` 등 민감한 값을 실제 값으로 수정합니다.
 
+수집 출처의 키는 모두 선택입니다. 비우면 그 키를 쓰는 출처만 꺼지고 앱은 정상 기동합니다. 운영에서는 같은 이름의 GitHub Actions 시크릿으로 넣습니다.
+
+| 환경 변수 | 쓰는 출처 | 발급처 |
+| --- | --- | --- |
+| `POLICE_API_SERVICE_KEY` | `police`, `police-portal`, `daejeon-metro` | 공공데이터포털(data.go.kr) 계정 키 |
+| `GG_OPENAPI_KEY` | `police-gg`(경찰청 습득물·분실물의 경기도 분량) | 경기데이터드림(data.gg.go.kr) 인증키 |
+
 Spring Boot는 `application.properties`의 `spring.config.import=optional:file:.env[.properties]` 설정을 통해 `.env` 파일을 자동으로 읽습니다.
 
 > **참고**: 애플리케이션은 Flyway로 스키마를 관리합니다. 컨테이너가 처음 기동되면 `db/migration`에 있는 SQL이 자동으로 실행되어 테이블과 인덱스를 생성합니다.
