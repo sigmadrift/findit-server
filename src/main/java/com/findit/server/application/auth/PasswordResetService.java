@@ -2,6 +2,7 @@ package com.findit.server.application.auth;
 
 import com.findit.server.application.auth.dto.PasswordResetConfirmRequest;
 import com.findit.server.application.auth.dto.PasswordResetRequest;
+import com.findit.server.config.FrontendOrigins;
 import com.findit.server.domain.auth.PasswordResetToken;
 import com.findit.server.domain.auth.PasswordResetTokenRepository;
 import com.findit.server.domain.user.User;
@@ -16,7 +17,6 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,9 +35,7 @@ public class PasswordResetService {
     private final PasswordResetTokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
-
-    @Value("${app.frontend.base-url:http://localhost:5173}")
-    private String frontendBaseUrl;
+    private final FrontendOrigins frontendOrigins;
 
     /**
      * 재설정 메일을 발송한다. 가입되지 않은 이메일이어도 사용자 열거 방지를 위해 동일하게 성공 처리한다.
@@ -76,10 +74,7 @@ public class PasswordResetService {
     }
 
     private String buildResetLink(String rawToken) {
-        String base = frontendBaseUrl.endsWith("/")
-            ? frontendBaseUrl.substring(0, frontendBaseUrl.length() - 1)
-            : frontendBaseUrl;
-        return base + "/reset-password?token=" + rawToken;
+        return frontendOrigins.primary() + "/reset-password?token=" + rawToken;
     }
 
     private String sha256(String value) {
