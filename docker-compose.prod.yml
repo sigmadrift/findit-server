@@ -38,6 +38,8 @@ services:
       API_SECURITY_KEY: ${API_SECURITY_KEY}
       POLICE_API_ENABLED: 'true'
       POLICE_API_SERVICE_KEY: ${POLICE_API_SERVICE_KEY}
+      # 경기데이터드림 인증키(police-gg 출처). 비어 있으면 이 출처만 꺼지고 앱은 정상 기동한다.
+      GG_OPENAPI_KEY: ${GG_OPENAPI_KEY:-}
       # JWT — JWT_SECRET 은 호스트 .env 에 반드시 설정(미설정 시 기동 실패). 32바이트 이상, placeholder 금지.
       JWT_SECRET: ${JWT_SECRET}
       JWT_ACCESS_EXP_MINUTES: ${JWT_ACCESS_EXP_MINUTES:-60}
