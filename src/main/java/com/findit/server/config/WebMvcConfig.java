@@ -3,8 +3,6 @@ package com.findit.server.config;
 import com.findit.server.infrastructure.storage.UploadProperties;
 import com.findit.server.interceptor.RequestCounterInterceptor;
 import java.nio.file.Paths;
-import java.util.LinkedHashSet;
-import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -70,12 +68,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
      */
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-        Set<String> origins = new LinkedHashSet<>(frontendOrigins.all());
-        origins.add("http://localhost:5173");
-        origins.add("http://localhost:5174");
-
         registry.addMapping("/**")
-                .allowedOrigins(origins.toArray(String[]::new))
+                .allowedOrigins(frontendOrigins.browserOrigins().toArray(String[]::new))
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
                 .allowCredentials(false);

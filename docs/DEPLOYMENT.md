@@ -19,6 +19,20 @@
 | `POLICE_API_SERVICE_KEY` | `police`, `police-portal`, `daejeon-metro` | 공공데이터포털(data.go.kr) 계정 키 |
 | `GG_OPENAPI_KEY` | `police-gg`(경찰청 습득물·분실물의 경기도 분량) | 경기데이터드림(data.gg.go.kr) 인증키 |
 
+구글·카카오 로그인 키도 선택입니다. 비우면 그 제공자만 꺼지고(`GET /api/auth/oauth/providers`에서 빠지고 프론트의 버튼이 사라진다) 앱은 정상 기동합니다. 운영에서는 같은 이름의 GitHub Actions 시크릿으로 넣습니다.
+
+| 환경 변수 | 켜지는 조건 | 발급처 |
+| --- | --- | --- |
+| `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | 둘 다 있어야 구글이 켜진다 | Google Cloud 콘솔 > API 및 서비스 > 사용자 인증 정보 > OAuth 클라이언트 ID(웹 애플리케이션) |
+| `KAKAO_REST_API_KEY` | 있으면 카카오가 켜진다 | 카카오 개발자 콘솔 > 내 애플리케이션 > 앱 키 > REST API 키 |
+| `KAKAO_CLIENT_SECRET` | 콘솔에서 Client Secret 을 켰을 때만 넣는다 | 카카오 개발자 콘솔 > 카카오 로그인 > 보안 |
+
+제공자 콘솔에는 프론트 출처(`FRONTEND_BASE_URL`의 각 주소)마다 콜백 주소를 등록합니다. 서버는 이 모양의 주소만 받습니다.
+
+- 구글: `https://<프론트 출처>/auth/callback/google` 를 "승인된 리디렉션 URI"에 등록한다. OAuth 동의 화면의 범위는 `openid`, `email` 이면 된다.
+- 카카오: `https://<프론트 출처>/auth/callback/kakao` 를 카카오 로그인 Redirect URI 에 등록하고, 카카오 로그인을 활성화한다. 동의 항목에서 "카카오계정(이메일)"을 켜면 같은 이메일의 기존 계정에 연결된다. 켜지 않거나 사용자가 거절하면 이메일 없는 계정으로 가입된다.
+- 로컬 개발은 `http://localhost:5173/auth/callback/{google|kakao}` 도 등록한다.
+
 Spring Boot는 `application.properties`의 `spring.config.import=optional:file:.env[.properties]` 설정을 통해 `.env` 파일을 자동으로 읽습니다.
 
 > **참고**: 애플리케이션은 Flyway로 스키마를 관리합니다. 컨테이너가 처음 기동되면 `db/migration`에 있는 SQL이 자동으로 실행되어 테이블과 인덱스를 생성합니다.

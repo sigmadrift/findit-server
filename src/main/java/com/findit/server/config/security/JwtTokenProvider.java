@@ -5,7 +5,9 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Date;
+import java.util.UUID;
 import javax.crypto.SecretKey;
 
 /**
@@ -18,6 +20,9 @@ public class JwtTokenProvider {
     private static final String CLAIM_VERSION = "ver";
     private static final String TYPE_ACCESS = "access";
     private static final String TYPE_REFRESH = "refresh";
+    private static final String TYPE_OAUTH_STATE = "oauth_state";
+    private static final String CLAIM_PROVIDER = "provider";
+    private static final String CLAIM_REDIRECT_URI = "redirect_uri";
 
     private final SecretKey key;
     private final long accessExpMillis;
@@ -55,6 +60,35 @@ public class JwtTokenProvider {
             builder.claim("email", email);
         }
         return builder.compact();
+    }
+
+    /**
+     * 구글·카카오 로그인의 state. 서버에 저장하지 않고 서명으로 확인한다.
+     * 제공자와 콜백 주소를 담아, 다른 제공자나 다른 주소로 돌아온 응답을 거부한다.
+     */
+    public String createOAuthState(String provider, String redirectUri, Duration ttl) {
+        long now = System.currentTimeMillis();
+        return Jwts.builder()
+            .id(UUID.randomUUID().toString())
+            .claim(CLAIM_TYPE, TYPE_OAUTH_STATE)
+            .claim(CLAIM_PROVIDER, provider)
+            .claim(CLAIM_REDIRECT_URI, redirectUri)
+            .issuedAt(new Date(now))
+            .expiration(new Date(now + ttl.toMillis()))
+            .signWith(key)
+            .compact();
+    }
+
+    /** 서명이 맞고 만료되지 않았으며 제공자와 콜백 주소가 같은 state 인지. */
+    public boolean isValidOAuthState(String state, String provider, String redirectUri) {
+        try {
+            Claims claims = parseClaims(state);
+            return TYPE_OAUTH_STATE.equals(claims.get(CLAIM_TYPE, String.class))
+                && provider.equals(claims.get(CLAIM_PROVIDER, String.class))
+                && redirectUri.equals(claims.get(CLAIM_REDIRECT_URI, String.class));
+        } catch (JwtException | IllegalArgumentException ex) {
+            return false;
+        }
     }
 
     /** 유효한 액세스 토큰이면 userId(subject) 반환, 아니면 null. */

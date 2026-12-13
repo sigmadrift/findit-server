@@ -13,6 +13,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 /**
  * 인증 사용자 애그리게이트 루트. 비밀번호는 항상 해시 형태로만 보관한다.
+ * 구글·카카오로만 가입한 사용자는 비밀번호가 없고, 제공자가 검증된 이메일을 주지 않았으면 이메일도 없다.
  */
 @Entity
 @Table(name = "users")
@@ -23,10 +24,10 @@ public class User {
     @Column(name = "id", nullable = false, length = 36)
     private String id;
 
-    @Column(name = "email", nullable = false, length = 255, unique = true)
+    @Column(name = "email", length = 255, unique = true)
     private String email;
 
-    @Column(name = "password_hash", nullable = false, length = 255)
+    @Column(name = "password_hash", length = 255)
     private String passwordHash;
 
     /** 토큰 무효화용 버전. 로그아웃/비밀번호 변경/재설정 시 증가시켜 발급된 토큰을 무효화한다. */
@@ -67,11 +68,30 @@ public class User {
         return new User(UUID.randomUUID().toString(), email.trim().toLowerCase(), passwordHash);
     }
 
+    /**
+     * 구글·카카오로 가입하는 사용자를 만든다. 비밀번호는 없다.
+     *
+     * @param verifiedEmail 제공자가 검증했다고 알려 준 이메일. 없으면 null
+     */
+    public static User createWithoutPassword(String verifiedEmail) {
+        String email = verifiedEmail == null ? null : verifiedEmail.trim().toLowerCase();
+        return new User(UUID.randomUUID().toString(), email, null);
+    }
+
+    public boolean hasPassword() {
+        return passwordHash != null;
+    }
+
     public void changePassword(String newPasswordHash) {
         if (newPasswordHash == null || newPasswordHash.isBlank()) {
             throw new IllegalArgumentException("비밀번호 해시는 비어 있을 수 없습니다.");
         }
         this.passwordHash = newPasswordHash;
+    }
+
+    /** 비밀번호를 없앤다. 다시 쓰려면 이메일로 재설정해야 한다. */
+    public void clearPassword() {
+        this.passwordHash = null;
     }
 
     /** 발급된 모든 액세스/리프레시 토큰을 무효화한다(토큰 버전 증가). */

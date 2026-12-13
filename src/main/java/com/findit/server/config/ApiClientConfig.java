@@ -3,6 +3,7 @@ package com.findit.server.config;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.converter.xml.Jaxb2RootElementHttpMessageConverter;
 import org.springframework.web.client.RestTemplate;
@@ -25,6 +26,7 @@ public class ApiClientConfig {
      * @return 설정된 RestTemplate 인스턴스
      */
     @Bean
+    @Primary
     public RestTemplate restTemplate(RestTemplateBuilder builder) { 
         RestTemplate restTemplate = builder
                 .setConnectTimeout(Duration.ofSeconds(90)) // 5초 -> 90초
@@ -37,5 +39,14 @@ public class ApiClientConfig {
         restTemplate.setMessageConverters(messageConverters);
 
         return restTemplate;
+    }
+
+    /** 구글·카카오 로그인 호출용. 사용자가 기다리는 요청이라 공공데이터용보다 짧게 끊는다. */
+    @Bean
+    public RestTemplate oauthRestTemplate(RestTemplateBuilder builder) {
+        return builder
+                .setConnectTimeout(Duration.ofSeconds(5))
+                .setReadTimeout(Duration.ofSeconds(10))
+                .build();
     }
 }
