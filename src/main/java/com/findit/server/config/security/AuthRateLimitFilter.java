@@ -15,6 +15,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -24,6 +25,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  *
  * <ul>
  *   <li>POST /api/auth/login : 10회/분</li>
+ *   <li>POST /api/auth/oauth/{provider}/start, /login : 각 10회/분(제공자 합산)</li>
  *   <li>POST /api/auth/request-password-reset : 5회/시간</li>
  *   <li>POST /api/auth/reset-password : 5회/시간</li>
  * </ul>
@@ -40,6 +42,8 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
 
     private static final Limit[] LIMITS = {
         new Limit("/api/auth/login", 10, MINUTE_MILLIS),
+        new Limit("/api/auth/oauth/*/start", 10, MINUTE_MILLIS),
+        new Limit("/api/auth/oauth/*/login", 10, MINUTE_MILLIS),
         new Limit("/api/auth/request-password-reset", 5, HOUR_MILLIS),
         new Limit("/api/auth/reset-password", 5, HOUR_MILLIS)
     };
@@ -47,6 +51,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
     /** key = path|ip, value = 현재 윈도우 카운터 */
     private final Map<String, Window> counters = new ConcurrentHashMap<>();
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final AntPathMatcher pathMatcher = new AntPathMatcher();
 
     private static final class Window {
         volatile long windowStart;
@@ -76,7 +81,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
             return null;
         }
         for (Limit limit : LIMITS) {
-            if (uri.equals(limit.path())) {
+            if (pathMatcher.match(limit.path(), uri)) {
                 return limit;
             }
         }

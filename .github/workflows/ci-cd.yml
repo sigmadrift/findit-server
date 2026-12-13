@@ -66,6 +66,11 @@
         POLICE_API_SERVICE_KEY: ${{ secrets.POLICE_API_SERVICE_KEY }}
         # 선택. 시크릿이 없으면 빈 값이 되고 police-gg 출처만 꺼진다.
         GG_OPENAPI_KEY: ${{ secrets.GG_OPENAPI_KEY }}
+        # 선택. 시크릿이 없으면 빈 값이 되고 그 로그인 제공자만 꺼진다.
+        GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+        GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+        KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+        KAKAO_CLIENT_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
         JWT_SECRET: ${{ secrets.JWT_SECRET }}
         FRONTEND_BASE_URL: ${{ secrets.FRONTEND_BASE_URL }}
       steps:
@@ -82,7 +87,7 @@
         - name: SSH Deploy
           uses: appleboy/ssh-action@v1.0.3
           with:
-            envs: IMAGE_NAME,IMAGE_TAG,GHCR_USERNAME,GHCR_PAT,DB_PASSWORD,API_SECURITY_KEY,POLICE_API_SERVICE_KEY,GG_OPENAPI_KEY,JWT_SECRET,FRONTEND_BASE_URL
+            envs: IMAGE_NAME,IMAGE_TAG,GHCR_USERNAME,GHCR_PAT,DB_PASSWORD,API_SECURITY_KEY,POLICE_API_SERVICE_KEY,GG_OPENAPI_KEY,GOOGLE_OAUTH_CLIENT_ID,GOOGLE_OAUTH_CLIENT_SECRET,KAKAO_REST_API_KEY,KAKAO_CLIENT_SECRET,JWT_SECRET,FRONTEND_BASE_URL
             host: ${{ secrets.SSH_HOST }}
             username: ${{ secrets.SSH_USER }}
             key: ${{ secrets.SSH_KEY }}
@@ -143,6 +148,10 @@
               API_SECURITY_KEY=$API_SECURITY_KEY
               POLICE_API_SERVICE_KEY=$POLICE_API_SERVICE_KEY
               GG_OPENAPI_KEY=${GG_OPENAPI_KEY:-}
+              GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID:-}
+              GOOGLE_OAUTH_CLIENT_SECRET=${GOOGLE_OAUTH_CLIENT_SECRET:-}
+              KAKAO_REST_API_KEY=${KAKAO_REST_API_KEY:-}
+              KAKAO_CLIENT_SECRET=${KAKAO_CLIENT_SECRET:-}
               JWT_SECRET=$JWT_SECRET
               FRONTEND_BASE_URL=$FRONTEND_BASE_URL
               EOF

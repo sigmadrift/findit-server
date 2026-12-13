@@ -91,7 +91,9 @@ public class SecurityConfig {
                 // 공개 인증 엔드포인트
                 .requestMatchers(HttpMethod.POST,
                     "/api/auth/signup", "/api/auth/login", "/api/auth/refresh",
-                    "/api/auth/request-password-reset", "/api/auth/reset-password").permitAll()
+                    "/api/auth/request-password-reset", "/api/auth/reset-password",
+                    "/api/auth/oauth/*/start", "/api/auth/oauth/*/login").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/auth/oauth/providers").permitAll()
                 // 내 글/내 댓글은 인증 필요 (공개 GET 규칙보다 먼저)
                 .requestMatchers(HttpMethod.GET, "/api/community/me/**").authenticated()
                 // 공개 조회 (프로필/커뮤니티 GET)
