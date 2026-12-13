@@ -7,8 +7,8 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
@@ -25,13 +25,19 @@ public class WebMvcConfig implements WebMvcConfigurer {
     private final RequestCounterInterceptor requestCounterInterceptor;
     private final UploadProperties uploadProperties;
 
-    @Value("${app.frontend.base-url:}")
-    private String frontendBaseUrl;
+    private final FrontendOrigins frontendOrigins;
 
     public WebMvcConfig(RequestCounterInterceptor requestCounterInterceptor,
-                        UploadProperties uploadProperties) {
+                        UploadProperties uploadProperties,
+                        @Value("${app.frontend.base-url:}") String frontendBaseUrl) {
         this.requestCounterInterceptor = requestCounterInterceptor;
         this.uploadProperties = uploadProperties;
+        this.frontendOrigins = new FrontendOrigins(frontendBaseUrl);
+    }
+
+    @Bean
+    public FrontendOrigins frontendOrigins() {
+        return frontendOrigins;
     }
 
     /**
@@ -64,15 +70,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
      */
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-        Set<String> origins = new LinkedHashSet<>();
-        // app.frontend.base-url 은 콤마로 여러 origin 지정 가능(예: 운영 도메인 + vercel 도메인).
-        if (StringUtils.hasText(frontendBaseUrl)) {
-            for (String origin : frontendBaseUrl.split(",")) {
-                if (StringUtils.hasText(origin)) {
-                    origins.add(stripTrailingSlash(origin.trim()));
-                }
-            }
-        }
+        Set<String> origins = new LinkedHashSet<>(frontendOrigins.all());
         origins.add("http://localhost:5173");
         origins.add("http://localhost:5174");
 
@@ -81,9 +79,5 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
                 .allowCredentials(false);
-    }
-
-    private String stripTrailingSlash(String value) {
-        return value.endsWith("/") ? value.substring(0, value.length() - 1) : value;
     }
 }
