@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 
 @RestController
@@ -64,7 +65,7 @@ public class LostItemController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "서버 오류")
     })
     public ResponseEntity<ApiResponse<List<LostItemDto>>> searchByKeyword(
-            @Parameter(description = "검색 키워드", required = true) @RequestParam String keyword,
+            @Parameter(description = "검색 키워드", required = true) @RequestParam @NotBlank String keyword,
             @Parameter(description = "페이지 번호 (0부터 시작)", required = false) @RequestParam(defaultValue = "0") @Min(0) int page,
             @Parameter(description = "페이지 크기", required = false) @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         Page<LostItemDto> lostItemsPage = lostItemService.searchByKeyword(keyword, page, size);

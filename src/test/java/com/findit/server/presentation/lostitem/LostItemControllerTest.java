@@ -86,7 +86,8 @@ public class LostItemControllerTest {
       "전자기기",
       "서울시 강남구 역삼동",
       fixedDateYmd,
-      null
+      null,
+      "갤럭시 S24"
     );
 
     LostItemDto lostItemDto2 = new LostItemDto(
@@ -94,7 +95,8 @@ public class LostItemControllerTest {
       "지갑",
       "서울시 송파구 송파동",
       fixedDateYmd,
-      null
+      null,
+      "검정 반지갑"
     );
 
     lostItemDtoList = Arrays.asList(lostItemDto, lostItemDto2);

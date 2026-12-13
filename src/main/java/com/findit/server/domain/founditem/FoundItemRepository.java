@@ -20,8 +20,6 @@ public interface FoundItemRepository {
 
     List<FoundItem> findByPrdtClNm(String prdtClNm);
 
-    List<FoundItem> searchByKeyword(String keyword);
-
     Page<FoundItem> searchByKeyword(String keyword, Pageable pageable);
 
     /** 같은 atc_id 가 다른 출처로 이미 있으면 그 행을 그대로 둔다. first_seen_at 은 처음 저장 때만 정해진다. */
