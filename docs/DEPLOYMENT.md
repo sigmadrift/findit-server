@@ -103,3 +103,8 @@ docker run -d \
 - [ ] EC2 보안 그룹에서 8080 포트를 허용했는가?
 - [ ] Actuator/기본 헬스 체크를 통해 정상 동작을 확인했는가?
 - [ ] 기존 데이터베이스에 이미 테이블이 있다면, Flyway baseline을 한 번 수행(예: flyway CLI로 `baselineOnMigrate=true` 실행)했는가?
+
+## 7. 프론트(`findit.devyoung.dev`) 호스팅
+- 프론트는 이 서버의 Caddy가 `/var/www/findit/current`에서 정적 파일로 내보낸다. 빌드와 배포는 `find-it` 저장소의 `.github/workflows/deploy.yml`과 `deploy/`가 맡는다. 서버 준비와 Caddy 규칙은 그 저장소 README의 배포 절에 있다.
+- 프론트 배포는 파일과 링크만 바꾼다. 이 저장소의 compose 파일과 `findit-app`·`findit-db` 컨테이너는 건드리지 않는다.
+- 프론트 주소가 그대로라 `FRONTEND_BASE_URL`(CORS와 소셜 로그인 콜백 허용 출처), 구글·카카오 콘솔의 콜백 주소, 카카오 JavaScript SDK 도메인은 바꾸지 않는다.
