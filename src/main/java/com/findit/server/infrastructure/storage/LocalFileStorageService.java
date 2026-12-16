@@ -2,14 +2,17 @@ package com.findit.server.infrastructure.storage;
 
 import com.findit.server.exception.InvalidRequestException;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.util.FileSystemUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -22,6 +25,7 @@ public class LocalFileStorageService {
 
     private static final Set<String> ALLOWED_EXT = Set.of("jpg", "jpeg", "png", "gif", "webp");
     private static final long MAX_SIZE_BYTES = 5L * 1024 * 1024; // 5MB
+    private static final List<String> CATEGORIES = List.of("avatars", "community");
 
     private final UploadProperties properties;
 
@@ -43,6 +47,25 @@ public class LocalFileStorageService {
      */
     public String storeCommunityImage(String userId, MultipartFile file) {
         return store("community", userId, file);
+    }
+
+    /**
+     * 사용자가 올린 파일(아바타, 글 사진)을 모두 지운다. 없으면 아무것도 하지 않으므로 다시 불러도 된다.
+     * 지우지 못하면 예외를 던져 탈퇴 트랜잭션을 되돌린다. 사용자가 다시 시도하면 남은 것부터 지운다.
+     */
+    public void deleteUserFiles(String userId) {
+        Path root = Paths.get(properties.getDir()).toAbsolutePath().normalize();
+        for (String category : CATEGORIES) {
+            Path dir = root.resolve(category).resolve(userId).normalize();
+            if (!dir.getParent().equals(root.resolve(category))) {
+                throw new IllegalArgumentException("사용자 ID 가 올바르지 않습니다.");
+            }
+            try {
+                FileSystemUtils.deleteRecursively(dir);
+            } catch (IOException e) {
+                throw new UncheckedIOException("업로드 파일을 지우지 못했습니다.", e);
+            }
+        }
     }
 
     private String store(String category, String userId, MultipartFile file) {

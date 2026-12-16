@@ -31,9 +31,4 @@ public class UserRepositoryAdapter implements UserRepository {
     public User save(User user) {
         return userJpaRepository.save(user);
     }
-
-    @Override
-    public void deleteById(String id) {
-        userJpaRepository.deleteById(id);
-    }
 }

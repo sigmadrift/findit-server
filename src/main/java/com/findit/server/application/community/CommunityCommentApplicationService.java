@@ -3,6 +3,7 @@ package com.findit.server.application.community;
 import com.findit.server.application.community.dto.CommentCreateRequest;
 import com.findit.server.application.community.dto.CommentResponse;
 import com.findit.server.application.community.dto.MyCommentResponse;
+import com.findit.server.application.profile.ProfileApplicationService;
 import com.findit.server.domain.community.CommunityComment;
 import com.findit.server.domain.community.CommunityCommentRepository;
 import com.findit.server.domain.community.CommunityPost;
@@ -23,6 +24,7 @@ public class CommunityCommentApplicationService {
 
     private final CommunityCommentRepository commentRepository;
     private final CommunityPostRepository postRepository;
+    private final ProfileApplicationService profileService;
 
     @Transactional(readOnly = true)
     public List<CommentResponse> getByPost(String postId) {
@@ -53,7 +55,7 @@ public class CommunityCommentApplicationService {
     public CommentResponse create(String authorId, String postId, CommentCreateRequest request) {
         ensurePostExists(postId);
         CommunityComment comment = CommunityComment.create(
-            postId, request.content(), authorId, request.authorNickname());
+            postId, request.content(), authorId, profileService.requireNickname(authorId));
         return CommentResponse.fromEntity(commentRepository.save(comment));
     }
 

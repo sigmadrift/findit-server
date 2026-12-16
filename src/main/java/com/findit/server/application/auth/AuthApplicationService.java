@@ -16,6 +16,8 @@ import com.findit.server.domain.user.UserRepository;
 import com.findit.server.exception.InvalidRequestException;
 import com.findit.server.exception.ResourceNotFoundException;
 import com.findit.server.exception.UnauthorizedException;
+import com.findit.server.infrastructure.persistence.user.AccountEraser;
+import com.findit.server.infrastructure.storage.LocalFileStorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,8 @@ public class AuthApplicationService {
     private final ProfileRepository profileRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider tokenProvider;
+    private final AccountEraser accountEraser;
+    private final LocalFileStorageService fileStorage;
 
     @Transactional
     public AuthTokenResponse signUp(SignUpRequest request) {
@@ -134,16 +138,17 @@ public class AuthApplicationService {
         return AuthUser.of(user, profile);
     }
 
-    /** 회원 탈퇴: 프로필과 사용자 계정을 함께 삭제한다. */
+    /**
+     * 회원 탈퇴: 계정과 그 사용자의 흔적을 지운다. 글과 댓글은 "탈퇴한 사용자"의 것으로 남는다.
+     * 파일은 DB 정리 뒤 같은 트랜잭션 안에서 지운다. 파일을 못 지우면 DB 도 되돌려 다시 시도할 수 있게 한다.
+     */
     @Transactional
     public void deleteAccount(String userId) {
         if (userRepository.findById(userId).isEmpty()) {
             throw new ResourceNotFoundException("User", "id", userId);
         }
-        if (profileRepository.findById(userId).isPresent()) {
-            profileRepository.deleteById(userId);
-        }
-        userRepository.deleteById(userId);
+        accountEraser.erase(userId);
+        fileStorage.deleteUserFiles(userId);
     }
 
     @Transactional

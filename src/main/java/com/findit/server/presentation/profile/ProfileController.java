@@ -2,13 +2,16 @@ package com.findit.server.presentation.profile;
 
 import com.findit.server.application.common.ApiResponse;
 import com.findit.server.application.profile.ProfileApplicationService;
+import com.findit.server.application.profile.dto.NicknameAvailabilityResponse;
 import com.findit.server.application.profile.dto.ProfileResponse;
 import com.findit.server.application.profile.dto.ProfileUpsertRequest;
+import com.findit.server.application.profile.dto.PublicProfileResponse;
 import com.findit.server.exception.UnauthorizedException;
 import io.micrometer.core.annotation.Timed;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,17 +37,18 @@ public class ProfileController {
 
     private final ProfileApplicationService profileService;
 
-    @GetMapping(params = "nickname")
-    @Operation(summary = "닉네임으로 프로필 조회(중복확인)",
-        description = "해당 닉네임의 프로필을 반환합니다. 없으면 data=null 입니다.")
-    public ResponseEntity<ApiResponse<ProfileResponse>> getByNickname(
-            @RequestParam String nickname) {
-        return ResponseEntity.ok(ApiResponse.success(profileService.getByNicknameOrNull(nickname)));
+    @GetMapping("/nickname-available")
+    @Operation(summary = "닉네임 중복 확인",
+        description = "다른 사용자가 쓰고 있지 않으면 available=true 입니다. 로그인했으면 본인의 닉네임은 사용 가능으로 봅니다.")
+    public ResponseEntity<ApiResponse<NicknameAvailabilityResponse>> checkNickname(
+            @AuthenticationPrincipal String userId,
+            @RequestParam @NotBlank String nickname) {
+        return ResponseEntity.ok(ApiResponse.success(profileService.checkNickname(nickname, userId)));
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "프로필 조회", description = "ID(=사용자 ID)로 프로필을 조회합니다.")
-    public ResponseEntity<ApiResponse<ProfileResponse>> getById(@PathVariable String id) {
+    @Operation(summary = "공개 프로필 조회", description = "ID(=사용자 ID)로 닉네임과 아바타를 조회합니다.")
+    public ResponseEntity<ApiResponse<PublicProfileResponse>> getById(@PathVariable String id) {
         return ResponseEntity.ok(ApiResponse.success(profileService.getById(id)));
     }
 
