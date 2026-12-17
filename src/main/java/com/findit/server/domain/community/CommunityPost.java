@@ -22,6 +22,9 @@ import org.hibernate.annotations.UpdateTimestamp;
 @Access(AccessType.FIELD)
 public class CommunityPost {
 
+    /** 탈퇴한 사용자의 글과 댓글에 남기는 작성자 이름. 이때 author_id 는 비어 있다. */
+    public static final String WITHDRAWN_AUTHOR_NICKNAME = "탈퇴한 사용자";
+
     @Id
     @Column(name = "id", nullable = false, length = 36)
     private String id;

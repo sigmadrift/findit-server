@@ -14,7 +14,8 @@ public class SecurityProperties {
     private String key;
     private final List<String> permitAll = new ArrayList<>(List.of(
         "/api/health/**",
-        "/actuator/**",
+        "/actuator/health",
+        "/actuator/health/**",
         "/swagger-ui/**",
         "/v3/api-docs/**"
     ));

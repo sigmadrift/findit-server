@@ -1,9 +1,12 @@
 package com.findit.server.application.profile;
 
+import com.findit.server.application.profile.dto.NicknameAvailabilityResponse;
 import com.findit.server.application.profile.dto.ProfileResponse;
 import com.findit.server.application.profile.dto.ProfileUpsertRequest;
+import com.findit.server.application.profile.dto.PublicProfileResponse;
 import com.findit.server.domain.profile.Profile;
 import com.findit.server.domain.profile.ProfileRepository;
+import com.findit.server.exception.ForbiddenException;
 import com.findit.server.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,18 +19,27 @@ public class ProfileApplicationService {
     private final ProfileRepository profileRepository;
 
     @Transactional(readOnly = true)
-    public ProfileResponse getById(String id) {
+    public PublicProfileResponse getById(String id) {
         Profile profile = profileRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Profile", "id", id));
-        return ProfileResponse.fromEntity(profile);
+        return PublicProfileResponse.fromEntity(profile);
     }
 
-    /** 닉네임으로 조회. 없으면 null(중복 확인용 - 200 응답에 data=null). */
+    /** 다른 사용자가 이 닉네임을 쓰고 있지 않은지. userId 는 로그인한 사용자이고 게스트면 null 이다. */
     @Transactional(readOnly = true)
-    public ProfileResponse getByNicknameOrNull(String nickname) {
-        return profileRepository.findByNickname(nickname)
-            .map(ProfileResponse::fromEntity)
-            .orElse(null);
+    public NicknameAvailabilityResponse checkNickname(String nickname, String userId) {
+        boolean taken = profileRepository.findAllByNickname(nickname).stream()
+            .anyMatch(profile -> !profile.getId().equals(userId));
+        return new NicknameAvailabilityResponse(!taken);
+    }
+
+    /** 글과 댓글에 남길 작성자 닉네임. 닉네임을 정하지 않은 사용자는 쓸 수 없다. */
+    @Transactional(readOnly = true)
+    public String requireNickname(String userId) {
+        return profileRepository.findById(userId)
+            .map(Profile::getNickname)
+            .filter(nickname -> !nickname.isBlank())
+            .orElseThrow(() -> new ForbiddenException("닉네임을 정한 뒤 글과 댓글을 쓸 수 있습니다."));
     }
 
     /** 본인(userId) 프로필을 생성하거나(없으면) 부분 업데이트한다. */

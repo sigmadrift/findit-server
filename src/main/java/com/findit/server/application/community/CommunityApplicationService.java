@@ -3,6 +3,7 @@ package com.findit.server.application.community;
 import com.findit.server.application.community.dto.CommunityPostCreateRequest;
 import com.findit.server.application.community.dto.CommunityPostResponse;
 import com.findit.server.application.community.dto.CommunityPostUpdateRequest;
+import com.findit.server.application.profile.ProfileApplicationService;
 import com.findit.server.domain.community.CommunityLikeRepository;
 import com.findit.server.domain.community.CommunityPost;
 import com.findit.server.domain.community.CommunityPostRepository;
@@ -23,6 +24,7 @@ public class CommunityApplicationService {
 
     private final CommunityPostRepository communityPostRepository;
     private final CommunityLikeRepository communityLikeRepository;
+    private final ProfileApplicationService profileService;
 
     @Transactional(readOnly = true)
     public List<CommunityPostResponse> getRecent(int limit) {
@@ -75,7 +77,7 @@ public class CommunityApplicationService {
     public CommunityPostResponse create(String authorId, CommunityPostCreateRequest request) {
         CommunityPost post = CommunityPost.create(
             request.title(), request.content(), request.tag(), authorId,
-            request.authorNickname(), request.imageUrls());
+            profileService.requireNickname(authorId), request.imageUrls());
         return CommunityPostResponse.fromEntity(communityPostRepository.save(post));
     }
 

@@ -20,10 +20,6 @@ public record CommunityPostCreateRequest(
     @Size(max = 255)
     String tag,
 
-    @Schema(description = "작성자 닉네임")
-    @Size(max = 100)
-    String authorNickname,
-
     @Schema(description = "첨부 이미지 공개 URL 목록")
     @Size(max = 10, message = "이미지는 최대 10장까지 첨부할 수 있습니다")
     List<String> imageUrls

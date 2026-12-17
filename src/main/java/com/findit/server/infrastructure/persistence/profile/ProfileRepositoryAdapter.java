@@ -19,18 +19,13 @@ public class ProfileRepositoryAdapter implements ProfileRepository {
     }
 
     @Override
-    public Optional<Profile> findByNickname(String nickname) {
-        return profileJpaRepository.findByNickname(nickname);
+    public List<Profile> findAllByNickname(String nickname) {
+        return profileJpaRepository.findAllByNickname(nickname);
     }
 
     @Override
     public List<Profile> findAllWithKeywords() {
         return profileJpaRepository.findAllWithKeywords();
-    }
-
-    @Override
-    public boolean existsByNickname(String nickname) {
-        return profileJpaRepository.existsByNickname(nickname);
     }
 
     @Override
