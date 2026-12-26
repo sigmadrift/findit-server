@@ -7,6 +7,8 @@ import com.findit.server.application.auth.dto.LoginRequest;
 import com.findit.server.application.auth.dto.OAuthLoginResponse;
 import com.findit.server.application.auth.dto.SignUpRequest;
 import com.findit.server.config.security.JwtTokenProvider;
+import com.findit.server.application.profile.ProfileApplicationService;
+import com.findit.server.domain.profile.Nickname;
 import com.findit.server.domain.profile.Profile;
 import com.findit.server.domain.profile.ProfileRepository;
 import com.findit.server.domain.user.User;
@@ -33,6 +35,7 @@ public class AuthApplicationService {
     private final UserRepository userRepository;
     private final UserIdentityRepository identityRepository;
     private final ProfileRepository profileRepository;
+    private final ProfileApplicationService profileService;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider tokenProvider;
     private final AccountEraser accountEraser;
@@ -44,11 +47,12 @@ public class AuthApplicationService {
         if (userRepository.existsByEmail(email)) {
             throw new InvalidRequestException("이미 가입된 이메일입니다.");
         }
+        Nickname nickname = profileService.claimNickname(request.nickname(), null);
         User user = userRepository.save(
             User.create(email, passwordEncoder.encode(request.password())));
 
         Profile profile = profileRepository.save(Profile.create(
-            user.getId(), email, request.nickname(), request.state(), request.city(),
+            user.getId(), email, nickname, request.state(), request.city(),
             "", null));
 
         return issueTokens(user, profile);

@@ -4,9 +4,11 @@ import com.findit.server.application.profile.dto.NicknameAvailabilityResponse;
 import com.findit.server.application.profile.dto.ProfileResponse;
 import com.findit.server.application.profile.dto.ProfileUpsertRequest;
 import com.findit.server.application.profile.dto.PublicProfileResponse;
+import com.findit.server.domain.profile.Nickname;
 import com.findit.server.domain.profile.Profile;
 import com.findit.server.domain.profile.ProfileRepository;
 import com.findit.server.exception.ForbiddenException;
+import com.findit.server.exception.InvalidRequestException;
 import com.findit.server.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,12 +27,34 @@ public class ProfileApplicationService {
         return PublicProfileResponse.fromEntity(profile);
     }
 
-    /** 다른 사용자가 이 닉네임을 쓰고 있지 않은지. userId 는 로그인한 사용자이고 게스트면 null 이다. */
+    private static final String TAKEN = "이미 쓰고 있는 닉네임입니다.";
+
+    /** 이 닉네임을 쓸 수 있는지. userId 는 로그인한 사용자이고 게스트면 null 이다. */
     @Transactional(readOnly = true)
     public NicknameAvailabilityResponse checkNickname(String nickname, String userId) {
-        boolean taken = profileRepository.findAllByNickname(nickname).stream()
-            .anyMatch(profile -> !profile.getId().equals(userId));
-        return new NicknameAvailabilityResponse(!taken);
+        String reason = Nickname.rejection(nickname)
+            .orElseGet(() -> isTaken(Nickname.parse(nickname), userId) ? TAKEN : null);
+        return new NicknameAvailabilityResponse(reason == null, reason);
+    }
+
+    /**
+     * userId 가 쓸 닉네임. 규칙에 어긋나거나 남이 쓰고 있으면 거절한다.
+     * 값이 없으면 null 을 준다(닉네임을 바꾸지 않거나 아직 정하지 않음). 가입 전이면 userId 는 null 이다.
+     */
+    @Transactional(readOnly = true)
+    public Nickname claimNickname(String raw, String userId) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        Nickname nickname = Nickname.parse(raw);
+        if (isTaken(nickname, userId)) {
+            throw new InvalidRequestException(TAKEN);
+        }
+        return nickname;
+    }
+
+    private boolean isTaken(Nickname nickname, String userId) {
+        return profileRepository.isNicknameKeyTakenByOther(nickname.key(), userId);
     }
 
     /** 글과 댓글에 남길 작성자 닉네임. 닉네임을 정하지 않은 사용자는 쓸 수 없다. */
@@ -45,13 +69,14 @@ public class ProfileApplicationService {
     /** 본인(userId) 프로필을 생성하거나(없으면) 부분 업데이트한다. */
     @Transactional
     public ProfileResponse upsert(String userId, ProfileUpsertRequest request) {
+        Nickname nickname = claimNickname(request.nickname(), userId);
         Profile profile = profileRepository.findById(userId)
             .map(existing -> {
-                existing.update(request.email(), request.nickname(), request.state(),
+                existing.update(request.email(), nickname, request.state(),
                     request.city(), request.keywords(), request.avatarUrl());
                 return existing;
             })
-            .orElseGet(() -> Profile.create(userId, request.email(), request.nickname(),
+            .orElseGet(() -> Profile.create(userId, request.email(), nickname,
                 request.state(), request.city(),
                 request.keywords() != null ? request.keywords() : "", request.avatarUrl()));
         return ProfileResponse.fromEntity(profileRepository.save(profile));
@@ -62,7 +87,7 @@ public class ProfileApplicationService {
     public ProfileResponse update(String userId, ProfileUpsertRequest request) {
         Profile profile = profileRepository.findById(userId)
             .orElseThrow(() -> new ResourceNotFoundException("Profile", "id", userId));
-        profile.update(request.email(), request.nickname(), request.state(),
+        profile.update(request.email(), claimNickname(request.nickname(), userId), request.state(),
             request.city(), request.keywords(), request.avatarUrl());
         return ProfileResponse.fromEntity(profileRepository.save(profile));
     }

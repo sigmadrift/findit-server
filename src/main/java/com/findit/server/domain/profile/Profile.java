@@ -28,6 +28,10 @@ public class Profile {
     @Column(name = "nickname", length = 100)
     private String nickname;
 
+    /** 닉네임 비교용 값. {@link Nickname#key()} */
+    @Column(name = "nickname_key", length = 100)
+    private String nicknameKey;
+
     @Column(name = "state", length = 100)
     private String state;
 
@@ -52,18 +56,20 @@ public class Profile {
         // for JPA
     }
 
-    private Profile(String id, String email, String nickname, String state, String city,
+    private Profile(String id, String email, Nickname nickname, String state, String city,
                     String keywords, String avatarUrl) {
         this.id = id;
         this.email = email;
-        this.nickname = nickname;
+        if (nickname != null) {
+            setNickname(nickname);
+        }
         this.state = state;
         this.city = city;
         this.keywords = keywords;
         this.avatarUrl = avatarUrl;
     }
 
-    public static Profile create(String id, String email, String nickname, String state,
+    public static Profile create(String id, String email, Nickname nickname, String state,
                                  String city, String keywords, String avatarUrl) {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("프로필 ID는 비어 있을 수 없습니다.");
@@ -74,13 +80,13 @@ public class Profile {
     /**
      * null 이 아닌 필드만 부분 업데이트한다(PATCH 시맨틱).
      */
-    public void update(String email, String nickname, String state, String city,
+    public void update(String email, Nickname nickname, String state, String city,
                        String keywords, String avatarUrl) {
         if (email != null) {
             this.email = email;
         }
         if (nickname != null) {
-            this.nickname = nickname;
+            setNickname(nickname);
         }
         if (state != null) {
             this.state = state;
@@ -94,6 +100,11 @@ public class Profile {
         if (avatarUrl != null) {
             this.avatarUrl = avatarUrl;
         }
+    }
+
+    private void setNickname(Nickname nickname) {
+        this.nickname = nickname.value();
+        this.nicknameKey = nickname.key();
     }
 
     public String getId() {

@@ -32,7 +32,7 @@ class CommunityAuthorApiTest {
     @Test
     void 요청에_다른_닉네임을_넣어도_프로필_닉네임으로_저장된다() throws Exception {
         Account writer = TestAccounts.signUp(mvc, json, TestAccounts.uniqueNickname("글쓴이"));
-        Account victim = TestAccounts.signUp(mvc, json, TestAccounts.uniqueNickname("운영자"));
+        Account victim = TestAccounts.signUp(mvc, json, TestAccounts.uniqueNickname("이웃"));
 
         String postId = json.readTree(mvc.perform(post("/api/community").header("Authorization", writer.bearer())
                 .contentType(MediaType.APPLICATION_JSON)
