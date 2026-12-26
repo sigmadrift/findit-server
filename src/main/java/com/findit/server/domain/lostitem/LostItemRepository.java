@@ -1,5 +1,6 @@
 package com.findit.server.domain.lostitem;
 
+import com.findit.server.domain.search.ItemSearch;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -20,7 +21,7 @@ public interface LostItemRepository {
 
     List<LostItem> findByPrdtClNm(String prdtClNm);
 
-    Page<LostItem> searchByKeyword(String keyword, Pageable pageable);
+    Page<LostItem> search(ItemSearch search, Pageable pageable);
 
     List<LostItem> findRecentLostItemsByType(String itemType, String startYmd);
 

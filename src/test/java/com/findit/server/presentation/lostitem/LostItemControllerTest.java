@@ -1,5 +1,6 @@
 package com.findit.server.presentation.lostitem;
 
+import com.findit.server.domain.search.ItemSearch;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.findit.server.application.lostitem.dto.LostItemDto;
 import com.findit.server.interceptor.RequestCounterInterceptor;
@@ -148,7 +149,7 @@ public class LostItemControllerTest {
     Page<LostItemDto> pagedResponse = new PageImpl<>(Collections.singletonList(lostItemDto),
       PageRequest.of(0, 20), 1);
 
-    when(lostItemService.searchByKeyword(eq("아이폰"), any(Integer.class), any(Integer.class)))
+    when(lostItemService.search(any(ItemSearch.class), any(Integer.class), any(Integer.class)))
       .thenReturn(pagedResponse);
 
     mockMvc.perform(get("/api/lost-items/search")

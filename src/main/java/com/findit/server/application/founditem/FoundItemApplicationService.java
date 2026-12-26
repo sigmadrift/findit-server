@@ -5,6 +5,7 @@ import com.findit.server.domain.founditem.FoundItem;
 import com.findit.server.domain.founditem.FoundItemRepository;
 import com.findit.server.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
+import com.findit.server.domain.search.ItemSearch;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -35,8 +36,8 @@ public class FoundItemApplicationService {
     }
 
     @Transactional(readOnly = true)
-    public Page<FoundItemDto> searchByKeyword(String keyword, int page, int size) {
-        return foundItemRepository.searchByKeyword(keyword, newestFirst(page, size))
+    public Page<FoundItemDto> search(ItemSearch search, int page, int size) {
+        return foundItemRepository.search(search, newestFirst(page, size))
             .map(FoundItemDto::fromEntity);
     }
 

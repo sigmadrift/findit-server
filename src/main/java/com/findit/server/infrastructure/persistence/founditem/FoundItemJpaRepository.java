@@ -4,6 +4,7 @@ import com.findit.server.domain.founditem.FoundItem;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,7 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface FoundItemJpaRepository extends JpaRepository<FoundItem, String>, FoundItemJpaRepositoryCustom {
+public interface FoundItemJpaRepository extends JpaRepository<FoundItem, String>, JpaSpecificationExecutor<FoundItem>, FoundItemJpaRepositoryCustom {
     
     List<FoundItem> findByPrdtClNm(String prdtClNm);
     
@@ -31,9 +32,6 @@ public interface FoundItemJpaRepository extends JpaRepository<FoundItem, String>
     @Modifying
     @Query(value = "DELETE FROM found_items WHERE source = :source AND atc_id IN (:atcIds)", nativeQuery = true)
     int deleteBySource(@Param("source") String source, @Param("atcIds") Collection<String> atcIds);
-    
-    @Query("SELECT f FROM FoundItem f WHERE f.searchText LIKE :pattern ESCAPE '\\'")
-    Page<FoundItem> searchByPattern(@Param("pattern") String pattern, Pageable pageable);
     
     @Query("SELECT f FROM FoundItem f WHERE f.prdtClNm = :prdtClNm AND f.fdYmd >= :startDate")
     List<FoundItem> findRecentFoundItemsByType(@Param("prdtClNm") String prdtClNm, @Param("startDate") String startDate);

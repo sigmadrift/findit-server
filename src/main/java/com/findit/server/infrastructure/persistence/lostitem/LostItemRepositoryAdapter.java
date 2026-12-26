@@ -2,7 +2,8 @@ package com.findit.server.infrastructure.persistence.lostitem;
 
 import com.findit.server.domain.lostitem.LostItem;
 import com.findit.server.domain.lostitem.LostItemRepository;
-import com.findit.server.infrastructure.persistence.ContainsPattern;
+import com.findit.server.domain.search.ItemSearch;
+import com.findit.server.infrastructure.persistence.ItemSearchSpecification;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -45,8 +46,8 @@ public class LostItemRepositoryAdapter implements LostItemRepository {
     }
 
     @Override
-    public Page<LostItem> searchByKeyword(String keyword, Pageable pageable) {
-        return lostItemJpaRepository.searchByPattern(ContainsPattern.of(keyword), pageable);
+    public Page<LostItem> search(ItemSearch search, Pageable pageable) {
+        return lostItemJpaRepository.findAll(ItemSearchSpecification.<LostItem>of(search, "lstYmd"), pageable);
     }
 
     @Override

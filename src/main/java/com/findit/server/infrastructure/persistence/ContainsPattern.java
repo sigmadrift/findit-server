@@ -9,10 +9,14 @@ public final class ContainsPattern {
     }
 
     public static String of(String keyword) {
-        String escaped = keyword.strip().toLowerCase(Locale.ROOT)
+        return "%" + escape(keyword.strip().toLowerCase(Locale.ROOT)) + "%";
+    }
+
+    /** LIKE 가 %, _, \\ 를 글자 그대로 찾게 한다. */
+    public static String escape(String text) {
+        return text
             .replace("\\", "\\\\")
             .replace("%", "\\%")
             .replace("_", "\\_");
-        return "%" + escaped + "%";
     }
 }

@@ -1,5 +1,6 @@
 package com.findit.server.domain.founditem;
 
+import com.findit.server.domain.search.ItemSearch;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -20,7 +21,7 @@ public interface FoundItemRepository {
 
     List<FoundItem> findByPrdtClNm(String prdtClNm);
 
-    Page<FoundItem> searchByKeyword(String keyword, Pageable pageable);
+    Page<FoundItem> search(ItemSearch search, Pageable pageable);
 
     /** 같은 atc_id 가 다른 출처로 이미 있으면 그 행을 그대로 둔다. first_seen_at 은 처음 저장 때만 정해진다. */
     void upsertBatch(String source, List<FoundItem> items);

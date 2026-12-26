@@ -125,6 +125,69 @@ class ItemSearchApiTest {
     }
 
     @Test
+    void 낱말이_여럿이면_순서와_떨어진_위치에_상관없이_모두_든_물품을_찾는다() throws Exception {
+        foundItems.upsertBatch("police-portal", List.of(
+            found("F2026121300000041", "20261213", TOKEN + " 가죽 반지갑 갈색"),
+            found("F2026121300000042", "20261213", TOKEN + " 갈색 가죽 벨트"),
+            found("F2026121300000043", "20261213", TOKEN + " 천 반지갑")));
+
+        assertThat(atcIds("/api/found-items/search", "keyword", TOKEN + " 반지갑 가죽"))
+            .containsExactly("F2026121300000041");
+        assertThat(atcIds("/api/found-items/search", "keyword", TOKEN + " 가죽"))
+            .containsExactlyInAnyOrder("F2026121300000041", "F2026121300000042");
+    }
+
+    @Test
+    void 동의어로_찾아도_같은_물품이_나온다() throws Exception {
+        foundItems.upsertBatch("police-portal", List.of(
+            found("F2026121300000051", "20261213", TOKEN + " 삼성 핸드폰"),
+            found("F2026121300000052", "20261213", TOKEN + " 휴대폰 케이스"),
+            found("F2026121300000053", "20261213", TOKEN + " 블랙 우산"),
+            found("F2026121300000054", "20261213", TOKEN + " AirPods 케이스")));
+        lostItems.upsertBatch("police", List.of(
+            lost("L2026121300000051", "20261213", TOKEN + " 스마트폰")));
+
+        for (String word : List.of("휴대폰", "핸드폰", "스마트폰")) {
+            assertThat(atcIds("/api/found-items/search", "keyword", TOKEN + " " + word)).as(word)
+                .containsExactlyInAnyOrder("F2026121300000051", "F2026121300000052");
+            assertThat(atcIds("/api/lost-items/search", "keyword", TOKEN + " " + word)).as(word)
+                .containsExactly("L2026121300000051");
+        }
+        // 테스트 물품은 설명에 모두 "(검정색)" 이 붙는다. "우산" 으로 좁혀 색 동의어를 확인한다.
+        assertThat(atcIds("/api/found-items/search", "keyword", TOKEN + " 우산 검은색"))
+            .containsExactly("F2026121300000053");
+        assertThat(atcIds("/api/found-items/search", "keyword", TOKEN + " 에어팟"))
+            .containsExactly("F2026121300000054");
+    }
+
+    @Test
+    void 대분류와_날짜로_좁힌다() throws Exception {
+        foundItems.upsertBatch("police-portal", List.of(
+            found("F2026120100000061", "20261201", TOKEN + " 장지갑"),
+            found("F2026121000000061", "20261210", TOKEN + " 장지갑"),
+            found("F2026122000000061", "20261220", TOKEN + " 장지갑"),
+            FoundItem.builder().atcId("F2026121000000062").fdYmd("20261210").fdPrdtNm(TOKEN + " 지갑형 케이스")
+                .prdtClNm("휴대폰 > 기타").depPlace("테스트경찰서").fdSbjt("보관 중").build(),
+            FoundItem.builder().atcId("F2026121000000063").fdYmd("20261210").fdPrdtNm(TOKEN + " 지갑 모양 가방")
+                .prdtClNm("지갑형가방 > 기타").depPlace("테스트경찰서").fdSbjt("보관 중").build()));
+
+        assertThat(atcIds("/api/found-items/search", "keyword", TOKEN, "category", "지갑"))
+            .containsExactly("F2026122000000061", "F2026121000000061", "F2026120100000061");
+        assertThat(atcIds("/api/found-items/search", "keyword", TOKEN, "from", "2026-12-10", "to", "2026-12-10"))
+            .containsExactlyInAnyOrder("F2026121000000061", "F2026121000000062", "F2026121000000063");
+        assertThat(atcIds("/api/found-items/search", "keyword", TOKEN, "category", "지갑", "from", "2026-12-05"))
+            .containsExactly("F2026122000000061", "F2026121000000061");
+        assertThat(atcIds("/api/found-items/search", "keyword", TOKEN, "category", "지갑", "to", "2026-12-05"))
+            .containsExactly("F2026120100000061");
+    }
+
+    @Test
+    void 날짜_형식이_틀리면_400이다() throws Exception {
+        mvc.perform(get("/api/found-items/search").param("keyword", "지갑").param("from", "20261210"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void 빈_검색어와_공백만_있는_검색어는_400이다() throws Exception {
         for (String path : List.of("/api/found-items/search", "/api/lost-items/search")) {
             mvc.perform(get(path).param("keyword", "")).andExpect(status().isBadRequest());

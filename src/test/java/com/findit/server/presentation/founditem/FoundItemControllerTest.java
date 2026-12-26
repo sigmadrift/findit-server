@@ -1,5 +1,6 @@
 package com.findit.server.presentation.founditem;
 
+import com.findit.server.domain.search.ItemSearch;
 import com.findit.server.config.TestMeterRegistryConfig;
 import com.findit.server.application.founditem.dto.FoundItemDto;
 import com.findit.server.application.founditem.FoundItemApplicationService;
@@ -154,7 +155,7 @@ public class FoundItemControllerTest {
     void searchByKeyword() throws Exception {
         Page<FoundItemDto> pagedResponse = new PageImpl<>(Arrays.asList(foundItemDto), PageRequest.of(0, 20), 1);
 
-        when(foundItemService.searchByKeyword(eq("아이폰"), any(Integer.class), any(Integer.class)))
+        when(foundItemService.search(any(ItemSearch.class), any(Integer.class), any(Integer.class)))
                 .thenReturn(pagedResponse);
 
         mockMvc.perform(get("/api/found-items/search")
