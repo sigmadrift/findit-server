@@ -4,6 +4,7 @@ import com.findit.server.domain.lostitem.LostItem;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -13,7 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface LostItemJpaRepository extends JpaRepository<LostItem, String>, LostItemJpaRepositoryCustom {
+public interface LostItemJpaRepository extends JpaRepository<LostItem, String>, JpaSpecificationExecutor<LostItem>, LostItemJpaRepositoryCustom {
     
     List<LostItem> findByPrdtClNm(String prdtClNm);
     
@@ -27,9 +28,6 @@ public interface LostItemJpaRepository extends JpaRepository<LostItem, String>, 
 
     @Query("SELECT l.atcId FROM LostItem l WHERE l.atcId IN :atcIds")
     List<String> findExistingAtcIds(@Param("atcIds") Collection<String> atcIds);
-    
-    @Query("SELECT l FROM LostItem l WHERE l.searchText LIKE :pattern ESCAPE '\\'")
-    Page<LostItem> searchByPattern(@Param("pattern") String pattern, Pageable pageable);
     
     @Query("SELECT l FROM LostItem l WHERE l.prdtClNm = :itemType AND l.lstYmd >= :startYmd")
     List<LostItem> findRecentLostItemsByType(@Param("itemType") String itemType, @Param("startYmd") String startYmd);

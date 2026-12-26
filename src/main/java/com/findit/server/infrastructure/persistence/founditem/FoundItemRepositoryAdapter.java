@@ -2,7 +2,8 @@ package com.findit.server.infrastructure.persistence.founditem;
 
 import com.findit.server.domain.founditem.FoundItem;
 import com.findit.server.domain.founditem.FoundItemRepository;
-import com.findit.server.infrastructure.persistence.ContainsPattern;
+import com.findit.server.domain.search.ItemSearch;
+import com.findit.server.infrastructure.persistence.ItemSearchSpecification;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -45,8 +46,8 @@ public class FoundItemRepositoryAdapter implements FoundItemRepository {
     }
 
     @Override
-    public Page<FoundItem> searchByKeyword(String keyword, Pageable pageable) {
-        return foundItemJpaRepository.searchByPattern(ContainsPattern.of(keyword), pageable);
+    public Page<FoundItem> search(ItemSearch search, Pageable pageable) {
+        return foundItemJpaRepository.findAll(ItemSearchSpecification.<FoundItem>of(search, "fdYmd"), pageable);
     }
 
     @Override

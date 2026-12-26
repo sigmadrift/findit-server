@@ -1,5 +1,8 @@
 package com.findit.server.presentation.founditem;
 
+import com.findit.server.domain.search.ItemSearch;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 import com.findit.server.application.founditem.dto.FoundItemDto;
 import com.findit.server.application.common.ApiResponse;
 import com.findit.server.application.founditem.FoundItemApplicationService;
@@ -65,10 +68,13 @@ public class FoundItemController {
     })
     public ResponseEntity<ApiResponse<List<FoundItemDto>>> searchByKeyword(
             @Parameter(description = "키워드", required = true) @RequestParam @NotBlank String keyword,
+            @Parameter(description = "대분류. 예: 지갑", required = false) @RequestParam(required = false) String category,
+            @Parameter(description = "이 날짜부터(yyyy-MM-dd)", required = false) @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @Parameter(description = "이 날짜까지(yyyy-MM-dd)", required = false) @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @Parameter(description = "페이지 번호", required = false) @RequestParam(defaultValue = "0") @Min(0) int page,
             @Parameter(description = "페이지 크기", required = false) @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         
-        Page<FoundItemDto> foundItemsPage = foundItemService.searchByKeyword(keyword, page, size);
+        Page<FoundItemDto> foundItemsPage = foundItemService.search(ItemSearch.of(keyword, category, from, to), page, size);
         return ResponseEntity.ok(ApiResponse.page(foundItemsPage));
     }
 }
