@@ -19,8 +19,8 @@ public class ProfileRepositoryAdapter implements ProfileRepository {
     }
 
     @Override
-    public List<Profile> findAllByNickname(String nickname) {
-        return profileJpaRepository.findAllByNickname(nickname);
+    public boolean isNicknameKeyTakenByOther(String nicknameKey, String userId) {
+        return profileJpaRepository.isNicknameKeyTakenByOther(nicknameKey, userId);
     }
 
     @Override

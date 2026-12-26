@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import com.findit.server.domain.founditem.FoundItem;
 import com.findit.server.domain.notification.NotificationRepository;
+import com.findit.server.domain.profile.Nickname;
 import com.findit.server.domain.profile.Profile;
 import com.findit.server.domain.profile.ProfileRepository;
 import java.util.List;
@@ -32,7 +33,7 @@ class NotificationApplicationServiceTest {
     @Test
     void 키워드가_매칭되면_알림을_생성한다() {
         Profile profile =
-            Profile.create("user-1", "a@a.com", "닉", "서울", "강남", "지갑, 휴대폰", null);
+            Profile.create("user-1", "a@a.com", Nickname.parse("닉네임"), "서울", "강남", "지갑, 휴대폰", null);
         when(profileRepository.findAllWithKeywords()).thenReturn(List.of(profile));
         FoundItem item = mock(FoundItem.class);
         when(item.getFdPrdtNm()).thenReturn("검정색 가죽 지갑");
@@ -50,7 +51,7 @@ class NotificationApplicationServiceTest {
     @Test
     void 매칭되는_키워드가_없으면_알림을_만들지_않는다() {
         Profile profile =
-            Profile.create("user-1", "a@a.com", "닉", "서울", "강남", "우산", null);
+            Profile.create("user-1", "a@a.com", Nickname.parse("닉네임"), "서울", "강남", "우산", null);
         when(profileRepository.findAllWithKeywords()).thenReturn(List.of(profile));
         FoundItem item = mock(FoundItem.class);
         when(item.getFdPrdtNm()).thenReturn("검정색 가죽 지갑");
@@ -64,7 +65,7 @@ class NotificationApplicationServiceTest {
     @Test
     void 이미_같은_알림이_있으면_중복_생성하지_않는다() {
         Profile profile =
-            Profile.create("user-1", "a@a.com", "닉", "서울", "강남", "지갑", null);
+            Profile.create("user-1", "a@a.com", Nickname.parse("닉네임"), "서울", "강남", "지갑", null);
         when(profileRepository.findAllWithKeywords()).thenReturn(List.of(profile));
         FoundItem item = mock(FoundItem.class);
         when(item.getFdPrdtNm()).thenReturn("검정색 가죽 지갑");

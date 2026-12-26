@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.findit.server.presentation.TestAccounts;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.findit.server.config.security.JwtTokenProvider;
@@ -156,6 +157,7 @@ class OAuthLoginApiTest {
     @Test
     void 처음_로그인하면_가입되고_받은_토큰으로_프로필을_채운_뒤_다시_로그인하면_같은_사용자다() throws Exception {
         String sub = newId();
+        String nickname = TestAccounts.uniqueNickname("소셜");
         String email = sub + "@gmail.com";
         googleAnswers(sub, email.toUpperCase(), true);
 
@@ -171,7 +173,7 @@ class OAuthLoginApiTest {
         mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + accessToken))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.id").value(userId));
-        mvc.perform(withBody(patch("/api/profiles/" + userId), Map.of("nickname", "nick-" + sub, "state", "서울특별시",
+        mvc.perform(withBody(patch("/api/profiles/" + userId), Map.of("nickname", nickname, "state", "서울특별시",
                 "city", "강남구"))
                 .header("Authorization", "Bearer " + accessToken))
             .andExpect(status().isOk());
@@ -181,7 +183,7 @@ class OAuthLoginApiTest {
         googleLogin().andExpect(status().isOk())
             .andExpect(jsonPath("$.data.isNewUser").value(false))
             .andExpect(jsonPath("$.data.user.id").value(userId))
-            .andExpect(jsonPath("$.data.user.nickname").value("nick-" + sub))
+            .andExpect(jsonPath("$.data.user.nickname").value(nickname))
             .andExpect(jsonPath("$.data.user.state").value("서울특별시"));
     }
 
