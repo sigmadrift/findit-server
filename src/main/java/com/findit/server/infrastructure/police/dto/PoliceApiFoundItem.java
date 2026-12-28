@@ -54,6 +54,19 @@ public class PoliceApiFoundItem {
                                   // Lost API 
     private String csteSteNm; 
 
+    // 아래 넷은 상세 조회 응답에만 온다.
+    @XmlElement(name = "fdHor")
+    private String fdHor;
+
+    @XmlElement(name = "orgNm")
+    private String orgNm;
+
+    @XmlElement(name = "fndKeepOrgnSeNm")
+    private String fndKeepOrgnSeNm;
+
+    @XmlElement(name = "uniq")
+    private String uniq;
+
     @JsonProperty("fdFilePathImg")
     @XmlElement(name = "fdFilePathImg")
     private String fdFilePathImg; 

@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<response><header><resultCode>00</resultCode><resultMsg>NORMAL SERVICE.</resultMsg></header><body><items><item><fdPrdtNm>헤드셋</fdPrdtNm><atcId>V0000000L12130001</atcId><fdSn>1</fdSn><fdYmd>2026-12-13</fdYmd><fdHor>10</fdHor><fdPlace>학교</fdPlace><prdtClNm>전자기기 > 기타용품</prdtClNm><depPlace>시험대학교</depPlace><csteSteNm>보관중</csteSteNm><fndKeepOrgnSeNm/><orgId>V0000000</orgId><orgNm>시험대학교</orgNm><tel>02-000-0001</tel><uniq> </uniq></item></items></body></response>

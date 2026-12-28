@@ -1,6 +1,7 @@
 package com.findit.server.application.founditem.dto;
 
 import com.findit.server.domain.founditem.FoundItem;
+import com.findit.server.domain.founditem.FoundItemDetail;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "습득물 정보 DTO")
@@ -30,10 +31,17 @@ public record FoundItemDto(
     String fdSn,
 
     @Schema(description = "이미지 경로", example = "https://example.com/image.jpg")
-    String fdFilePathImg
+    String fdFilePathImg,
+
+    @Schema(description = "상세 정보(전화번호, 습득 장소, 보관 상태 등). 상세 조회에서만 오고 목록·검색에서는 null")
+    FoundItemDetail detail
 ) {
 
     public static FoundItemDto fromEntity(FoundItem foundItem) {
+        return of(foundItem, null);
+    }
+
+    public static FoundItemDto of(FoundItem foundItem, FoundItemDetail detail) {
         if (foundItem == null) {
             return null;
         }
@@ -46,7 +54,8 @@ public record FoundItemDto(
             foundItem.getFdSbjt(),
             foundItem.getClrNm(),
             foundItem.getFdSn(),
-            foundItem.getFdFilePathImg()
+            foundItem.getFdFilePathImg(),
+            detail
         );
     }
 }

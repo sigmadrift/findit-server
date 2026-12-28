@@ -41,6 +41,15 @@ public class ApiClientConfig {
         return restTemplate;
     }
 
+    /** 물품 상세 조회용. 사용자가 상세 화면을 기다리는 동안 부른다. 늦으면 저장된 정보만 보여 준다. */
+    @Bean
+    public RestTemplate detailRestTemplate(RestTemplateBuilder builder) {
+        return builder
+                .setConnectTimeout(Duration.ofSeconds(2))
+                .setReadTimeout(Duration.ofSeconds(3))
+                .build();
+    }
+
     /** 구글·카카오 로그인 호출용. 사용자가 기다리는 요청이라 공공데이터용보다 짧게 끊는다. */
     @Bean
     public RestTemplate oauthRestTemplate(RestTemplateBuilder builder) {

@@ -79,6 +79,7 @@ public class FoundItemControllerTest {
                 "아이폰 14 프로 블랙 색상",
                 "블랙",
                 "1",
+                null,
                 null
         );
 
@@ -91,6 +92,7 @@ public class FoundItemControllerTest {
                 "가죽지갑 검정색",
                 "검정",
                 "2",
+                null,
                 null
         );
 
