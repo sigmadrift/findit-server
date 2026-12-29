@@ -6,9 +6,11 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -59,6 +61,14 @@ public class SyncDayRepository {
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
             "SELECT EXISTS (SELECT 1 FROM sync_day WHERE source = ? AND kind = ? AND status = 'done')",
             Boolean.class, source, kind.code()));
+    }
+
+    /** 이 (source, kind)가 끝까지 받은 날짜. {@code from}과 {@code to}를 포함한다. */
+    public Set<LocalDate> doneDays(String source, ItemKind kind, LocalDate from, LocalDate to) {
+        return new HashSet<>(jdbcTemplate.query(
+            "SELECT ymd FROM sync_day WHERE source = ? AND kind = ? AND status = 'done' AND ymd BETWEEN ? AND ?",
+            (rs, i) -> rs.getObject("ymd", LocalDate.class),
+            source, kind.code(), from, to));
     }
 
     /** 키는 "source/kind". */
