@@ -11,7 +11,7 @@ import java.util.Map;
  */
 public final class Synonyms {
 
-    private static final List<List<String>> GROUPS = List.of(
+    static final List<List<String>> PRODUCTS = List.of(
         List.of("휴대폰", "핸드폰", "스마트폰", "휴대전화"),
         List.of("아이폰", "iphone"),
         List.of("갤럭시", "galaxy"),
@@ -26,7 +26,9 @@ public final class Synonyms {
         List.of("면허증", "운전면허"),
         List.of("여권", "passport"),
         List.of("차키", "차열쇠", "자동차열쇠", "자동차키", "스마트키"),
-        List.of("체크카드", "신용카드"),
+        List.of("체크카드", "신용카드"));
+
+    static final List<List<String>> COLORS = List.of(
         List.of("검정", "검정색", "검은", "검은색", "까만", "까만색", "블랙", "black"),
         List.of("흰", "흰색", "하얀", "하얀색", "화이트", "white"),
         List.of("회색", "그레이", "gray", "grey"),
@@ -42,10 +44,12 @@ public final class Synonyms {
     private static final Map<String, List<String>> BY_WORD = new HashMap<>();
 
     static {
-        for (List<String> group : GROUPS) {
-            for (String word : group) {
-                if (BY_WORD.put(word, group) != null) {
-                    throw new IllegalStateException("두 묶음에 든 낱말: " + word);
+        for (List<List<String>> groups : List.of(PRODUCTS, COLORS)) {
+            for (List<String> group : groups) {
+                for (String word : group) {
+                    if (BY_WORD.put(word, group) != null) {
+                        throw new IllegalStateException("두 묶음에 든 낱말: " + word);
+                    }
                 }
             }
         }
