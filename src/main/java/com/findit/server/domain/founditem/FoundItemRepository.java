@@ -13,8 +13,6 @@ public interface FoundItemRepository {
 
     List<FoundItem> findAll(Sort sort);
 
-    Page<FoundItem> findAll(Pageable pageable);
-
     Optional<FoundItem> findByAtcId(String atcId);
 
     boolean existsByAtcId(String atcId);
@@ -33,4 +31,15 @@ public interface FoundItemRepository {
     int deleteBySource(String source, Collection<String> atcIds);
 
     List<FoundItem> findRecentFoundItemsByType(String itemType, String startDate);
+
+    /** 보관 장소마다 건수와 마지막 습득일. 전체 행을 훑으므로 요청마다 부르지 않는다. */
+    List<FoundItemGroup> groupByPlaceExcluding(Collection<String> categories);
+
+    /** 분류(저장된 이름 그대로)마다 건수와 마지막 습득일. 전체 행을 훑으므로 요청마다 부르지 않는다. */
+    List<FoundItemGroup> groupByCategory();
+
+    List<FoundItem> findNewestByPlace(String place, int limit);
+
+    /** {@code categories} 는 저장된 분류 이름 그대로다. */
+    List<FoundItem> findNewestByCategories(Collection<String> categories, int limit);
 }

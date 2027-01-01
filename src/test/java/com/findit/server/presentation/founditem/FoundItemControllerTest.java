@@ -105,7 +105,7 @@ public class FoundItemControllerTest {
         Page<FoundItemDto> pagedResponse = new PageImpl<>(foundItemDtoList, PageRequest.of(0, 20), foundItemDtoList.size());
 
         // Mock the service call with pagination arguments
-        when(foundItemService.getAllFoundItems(any(Integer.class), any(Integer.class)))
+        when(foundItemService.search(any(ItemSearch.class), any(Integer.class), any(Integer.class)))
                 .thenReturn(pagedResponse);
 
         mockMvc.perform(get("/api/found-items")

@@ -17,7 +17,11 @@ public class SecurityProperties {
         "/actuator/health",
         "/actuator/health/**",
         "/swagger-ui/**",
-        "/v3/api-docs/**"
+        "/v3/api-docs/**",
+        // 검색엔진이 받는 페이지
+        "/place/*",
+        "/category/*",
+        "/sitemap.xml"
     ));
     /**
      * API 키 인증을 적용하지 않는 사용자 도메인 경로(JWT 기반). 이 경로들은 API 키 필터를 건너뛰고,
