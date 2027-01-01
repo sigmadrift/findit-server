@@ -7,6 +7,8 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -55,15 +57,45 @@ public class DaySyncService {
             if (backfill) {
                 log.info("[수집] {} 첫 수집: 이번 실행의 물품은 알림 대상에서 뺀다", feed.label());
             }
-            for (LocalDate day : days) {
-                try {
-                    syncDay(feed, day, backfill);
-                } catch (RuntimeException e) {
-                    log.error("[수집] {} {} 결과 기록 실패: {}", feed.label(), day, e.getMessage(), e);
-                }
-            }
+            syncEach(feed, days, backfill);
         }
         log.info("[수집] 끝");
+    }
+
+    /**
+     * {@code from}부터 {@code to}까지(양 끝 포함) 중 done 기록이 없는 날을 출처마다 최근 날짜부터 {@code maxDaysPerFeed}일까지 받는다.
+     * 지난 물품이므로 알림은 만들지 않는다. {@code maxDaysPerFeed}가 0이면 아무것도 하지 않는다.
+     */
+    public synchronized void fillGaps(LocalDate from, LocalDate to, int maxDaysPerFeed) {
+        if (maxDaysPerFeed <= 0) {
+            return;
+        }
+        log.info("[수집] 빈 날 채우기 시작: {} ~ {}, 출처마다 최대 {}일", from, to, maxDaysPerFeed);
+        List<String> results = new ArrayList<>();
+        for (SourceFeed<?> feed : registry.feeds()) {
+            if (!feed.isEnabled()) {
+                results.add(feed.label() + " 꺼짐");
+                continue;
+            }
+            Set<LocalDate> done = syncDays.doneDays(feed.source(), feed.kind(), from, to);
+            List<LocalDate> missing = Stream.iterate(to, day -> !day.isBefore(from), day -> day.minusDays(1))
+                .filter(day -> !done.contains(day))
+                .toList();
+            List<LocalDate> days = missing.stream().limit(maxDaysPerFeed).toList();
+            syncEach(feed, days, true);
+            results.add(feed.label() + " 빈 날 " + missing.size() + "일 중 " + days.size() + "일 실행");
+        }
+        log.info("[수집] 빈 날 채우기 끝: {}", String.join(", ", results));
+    }
+
+    private void syncEach(SourceFeed<?> feed, List<LocalDate> days, boolean backfill) {
+        for (LocalDate day : days) {
+            try {
+                syncDay(feed, day, backfill);
+            } catch (RuntimeException e) {
+                log.error("[수집] {} {} 결과 기록 실패: {}", feed.label(), day, e.getMessage(), e);
+            }
+        }
     }
 
     private <T> void syncDay(SourceFeed<T> feed, LocalDate day, boolean backfill) {

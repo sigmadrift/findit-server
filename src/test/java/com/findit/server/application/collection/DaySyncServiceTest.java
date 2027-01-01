@@ -4,6 +4,7 @@ import com.findit.server.application.collection.SyncDay.Status;
 import com.findit.server.domain.founditem.FoundItem;
 import com.findit.server.infrastructure.persistence.collection.SyncDayRepository;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -137,8 +138,100 @@ class DaySyncServiceTest {
     @Test
     void 첫_수집의_물품은_알림_대상이_아니고_그_뒤의_새_물품만_대상이다() {
         FakeSource fake = new FakeSource("T6-", 120);
-        List<FoundItem> alerted = new java.util.ArrayList<>();
-        ItemSink<FoundItem> sink = new ItemSink<>() {
+        List<FoundItem> alerted = new ArrayList<>();
+        DaySyncService runner = runner(new SourceFeed<>("test-backfill", () -> true, fake, sinkAlertingTo(alerted)));
+
+        runner.sync(List.of(DAY, DAY.minusDays(1)));
+
+        assertThat(countRows("T6-%")).isEqualTo(240);
+        assertThat(alerted).as("첫 수집").isEmpty();
+
+        runner.sync(List.of(DAY.plusDays(1)));
+
+        assertThat(alerted).as("그 뒤 수집").hasSize(120);
+    }
+
+    @Test
+    void 빈_날만_최근_날짜부터_상한만큼_채우고_다음_실행이_나머지를_채운다() {
+        FakeSource fake = new FakeSource("G1-", 3);
+        DaySyncService runner = runner(feed("gap-basic", fake));
+        runner.sync(List.of(DAY.minusDays(1)));
+        fake.days.clear();
+
+        runner.fillGaps(DAY.minusDays(5), DAY, 3);
+        assertThat(fake.days).containsExactly(DAY, DAY.minusDays(2), DAY.minusDays(3));
+
+        fake.days.clear();
+        runner.fillGaps(DAY.minusDays(5), DAY, 3);
+        assertThat(fake.days).containsExactly(DAY.minusDays(4), DAY.minusDays(5));
+
+        fake.days.clear();
+        runner.fillGaps(DAY.minusDays(5), DAY, 3);
+        assertThat(fake.days).as("모두 done").isEmpty();
+        assertThat(countRows("G1-%")).isEqualTo(6 * 3);
+    }
+
+    @Test
+    void 빈_날은_출처마다_따로_세고_꺼진_출처는_건너뛴다() {
+        FakeSource first = new FakeSource("G2A-", 1);
+        FakeSource second = new FakeSource("G2B-", 1);
+        FakeSource off = new FakeSource("G2C-", 1);
+        runner(feed("gap-first", first)).sync(List.of(DAY));
+        first.days.clear();
+
+        runner(feed("gap-first", first), new SourceFeed<>("gap-off", () -> false, off, foundSink), feed("gap-second", second))
+            .fillGaps(DAY.minusDays(1), DAY, 10);
+
+        assertThat(first.days).containsExactly(DAY.minusDays(1));
+        assertThat(second.days).containsExactly(DAY, DAY.minusDays(1));
+        assertThat(off.days).isEmpty();
+    }
+
+    @Test
+    void 채우다_실패한_날은_다음_실행이_다시_받는다() {
+        FakeSource fake = new FakeSource("G3-", 3);
+        fake.failOnDay = DAY.minusDays(1);
+        DaySyncService runner = runner(feed("gap-failed", fake));
+
+        runner.fillGaps(DAY.minusDays(2), DAY, 10);
+        assertThat(syncDays.find("gap-failed", ItemKind.FOUND, DAY.minusDays(1)).orElseThrow().status()).isEqualTo(Status.FAILED);
+
+        fake.failOnDay = null;
+        fake.days.clear();
+        runner.fillGaps(DAY.minusDays(2), DAY, 10);
+
+        assertThat(fake.days).containsExactly(DAY.minusDays(1));
+        assertThat(syncDays.find("gap-failed", ItemKind.FOUND, DAY.minusDays(1)).orElseThrow().status()).isEqualTo(Status.DONE);
+    }
+
+    @Test
+    void 채운_물품은_이미_수집하던_출처라도_알림_대상이_아니다() {
+        FakeSource fake = new FakeSource("G4-", 5);
+        List<FoundItem> alerted = new ArrayList<>();
+        DaySyncService runner = runner(new SourceFeed<>("gap-alert", () -> true, fake, sinkAlertingTo(alerted)));
+        runner.sync(List.of(DAY));
+
+        runner.fillGaps(DAY.minusDays(3), DAY.minusDays(1), 10);
+
+        assertThat(countRows("G4-%")).isEqualTo(4 * 5);
+        assertThat(alerted).as("채운 물품").isEmpty();
+
+        runner.sync(List.of(DAY.plusDays(1)));
+
+        assertThat(alerted).as("그 뒤 정기 수집").hasSize(5);
+    }
+
+    @Test
+    void 상한이_0이면_채우지_않는다() {
+        FakeSource fake = new FakeSource("G5-", 1);
+
+        runner(feed("gap-zero", fake)).fillGaps(DAY.minusDays(3), DAY, 0);
+
+        assertThat(fake.days).isEmpty();
+    }
+
+    private ItemSink<FoundItem> sinkAlertingTo(List<FoundItem> alerted) {
+        return new ItemSink<>() {
             @Override
             public ItemKind kind() {
                 return ItemKind.FOUND;
@@ -154,16 +247,6 @@ class DaySyncServiceTest {
                 alerted.addAll(newItems);
             }
         };
-        DaySyncService runner = runner(new SourceFeed<>("test-backfill", () -> true, fake, sink));
-
-        runner.sync(List.of(DAY, DAY.minusDays(1)));
-
-        assertThat(countRows("T6-%")).isEqualTo(240);
-        assertThat(alerted).as("첫 수집").isEmpty();
-
-        runner.sync(List.of(DAY.plusDays(1)));
-
-        assertThat(alerted).as("그 뒤 수집").hasSize(120);
     }
 
     private DaySyncService runner(SourceFeed<?>... feeds) {
@@ -189,7 +272,10 @@ class DaySyncServiceTest {
         private final int total;
         private String namePrefix = "물품 ";
         private int failOnPage = -1;
+        private LocalDate failOnDay;
         private int calls;
+        /** 첫 페이지를 요청받은 날짜, 받은 순서대로. */
+        private final List<LocalDate> days = new ArrayList<>();
 
         private FakeSource(String idPrefix, int total) {
             this.idPrefix = idPrefix;
@@ -199,7 +285,10 @@ class DaySyncServiceTest {
         @Override
         public DayPage<FoundItem> fetchDay(LocalDate ymd, int page, int pageSize) {
             calls++;
-            if (page == failOnPage) {
+            if (page == 1) {
+                days.add(ymd);
+            }
+            if (page == failOnPage || ymd.equals(failOnDay)) {
                 throw new IllegalStateException("일시 장애");
             }
             List<FoundItem> items = IntStream.range((page - 1) * pageSize, Math.min(page * pageSize, total))
