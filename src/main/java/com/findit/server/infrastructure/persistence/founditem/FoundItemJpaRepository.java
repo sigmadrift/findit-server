@@ -1,6 +1,8 @@
 package com.findit.server.infrastructure.persistence.founditem;
 
 import com.findit.server.domain.founditem.FoundItem;
+import com.findit.server.domain.founditem.FoundItemGroup;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -35,4 +37,14 @@ public interface FoundItemJpaRepository extends JpaRepository<FoundItem, String>
     
     @Query("SELECT f FROM FoundItem f WHERE f.prdtClNm = :prdtClNm AND f.fdYmd >= :startDate")
     List<FoundItem> findRecentFoundItemsByType(@Param("prdtClNm") String prdtClNm, @Param("startDate") String startDate);
+
+    @Query("SELECT new com.findit.server.domain.founditem.FoundItemGroup(f.depPlace, COUNT(f), MAX(f.fdYmd)) FROM FoundItem f WHERE f.prdtClNm NOT IN :excluded GROUP BY f.depPlace")
+    List<FoundItemGroup> groupByPlaceExcluding(@Param("excluded") Collection<String> excludedCategories);
+
+    @Query("SELECT new com.findit.server.domain.founditem.FoundItemGroup(f.prdtClNm, COUNT(f), MAX(f.fdYmd)) FROM FoundItem f GROUP BY f.prdtClNm")
+    List<FoundItemGroup> groupByCategory();
+
+    List<FoundItem> findByDepPlaceOrderByFdYmdDescAtcIdDesc(String depPlace, Limit limit);
+
+    List<FoundItem> findByPrdtClNmInOrderByFdYmdDescAtcIdDesc(Collection<String> prdtClNms, Limit limit);
 }

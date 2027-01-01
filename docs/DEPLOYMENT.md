@@ -33,6 +33,13 @@
 - 카카오: `https://<프론트 출처>/auth/callback/kakao` 를 카카오 로그인 Redirect URI 에 등록하고, 카카오 로그인을 활성화한다. 동의 항목에서 "카카오계정(이메일)"을 켜면 같은 이메일의 기존 계정에 연결된다. 켜지 않거나 사용자가 거절하면 이메일 없는 계정으로 가입된다.
 - 로컬 개발은 `http://localhost:5173/auth/callback/{google|kakao}` 도 등록한다.
 
+검색엔진이 받는 페이지(`/place/{보관 장소}`, `/category/{분류}`, `/sitemap.xml`)는 이 서버가 만듭니다. 프론트 도메인의 웹 서버가 이 세 경로를 같은 경로 그대로 이 서버로 넘겨야 합니다. 설정은 기본값이 운영 주소라서 주소가 바뀔 때만 넣습니다.
+
+| 환경 변수 | 설정 키 | 기본값 |
+| --- | --- | --- |
+| `SEO_SITE_URL` | `seo.site-url`(canonical 과 sitemap 주소의 바탕, 끝에 슬래시 없음) | `https://findit.devyoung.dev` |
+| `SEO_SHELL_URL` | `seo.shell-url`(내용을 채워 넣을 프론트의 index.html) | `https://findit.devyoung.dev/index.html` |
+
 Spring Boot는 `application.properties`의 `spring.config.import=optional:file:.env[.properties]` 설정을 통해 `.env` 파일을 자동으로 읽습니다.
 
 > **참고**: 애플리케이션은 Flyway로 스키마를 관리합니다. 컨테이너가 처음 기동되면 `db/migration`에 있는 SQL이 자동으로 실행되어 테이블과 인덱스를 생성합니다.

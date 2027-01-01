@@ -37,12 +37,6 @@ public class FoundItemApplicationService {
     private final FoundItemDetailSource detailSource;
     private final Clock clock;
 
-    @Transactional(readOnly = true)
-    public Page<FoundItemDto> getAllFoundItems(int page, int size) {
-        return foundItemRepository.findAll(newestFirst(page, size))
-            .map(FoundItemDto::fromEntity);
-    }
-
     /**
      * 물품과 상세 정보. 상세 정보를 받은 적이 없거나 하루가 지났으면 출처에서 다시 받아 저장한다.
      * 보관 상태가 바뀌기 때문에 한 번 받고 끝내지 않는다. 출처 호출이 실패하면 저장된 정보로 답한다.

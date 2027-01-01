@@ -182,6 +182,36 @@ class ItemSearchApiTest {
     }
 
     @Test
+    void 보관_장소는_이름이_정확히_같은_것만_거르고_검색어_없이도_쓴다() throws Exception {
+        foundItems.upsertBatch("police-portal", List.of(
+            foundAt("F2026121000000071", "20261210", "시험역(시험공사)", "지갑 > 기타"),
+            foundAt("F2026121100000071", "20261211", "시험역(시험공사)", "휴대폰 > 아이폰"),
+            foundAt("F2026121200000071", "20261212", "시험역(시험공사) 2층", "지갑 > 기타"),
+            foundAt("F2026121200000072", "20261212", "시험역", "지갑 > 기타")));
+
+        assertThat(atcIds("/api/found-items", "place", "시험역(시험공사)"))
+            .containsExactly("F2026121100000071", "F2026121000000071");
+        assertThat(atcIds("/api/found-items", "place", "시험역(시험공사)", "category", "지갑"))
+            .containsExactly("F2026121000000071");
+        assertThat(atcIds("/api/found-items/search", "keyword", TOKEN + " 아이폰", "place", "시험역(시험공사)"))
+            .containsExactly("F2026121100000071");
+        assertThat(atcIds("/api/found-items", "place", "없는역")).isEmpty();
+    }
+
+    @Test
+    void 습득물_목록은_검색어_없이_대분류나_전체_분류_이름으로_좁힌다() throws Exception {
+        foundItems.upsertBatch("police-portal", List.of(
+            foundAt("F2026121000000081", "20261210", "시험역", "시험분류 > 하나"),
+            foundAt("F2026121100000081", "20261211", "시험역", "시험분류 > 둘"),
+            foundAt("F2026121200000081", "20261212", "시험역", "시험분류집 > 하나")));
+
+        assertThat(atcIds("/api/found-items", "category", "시험분류"))
+            .containsExactly("F2026121100000081", "F2026121000000081");
+        assertThat(atcIds("/api/found-items", "category", "시험분류 > 하나"))
+            .containsExactly("F2026121000000081");
+    }
+
+    @Test
     void 날짜_형식이_틀리면_400이다() throws Exception {
         mvc.perform(get("/api/found-items/search").param("keyword", "지갑").param("from", "20261210"))
             .andExpect(status().isBadRequest());
@@ -250,6 +280,11 @@ class ItemSearchApiTest {
             .atcId(atcId).fdYmd(ymd).fdPrdtNm(name).prdtClNm("지갑 > 기타")
             .depPlace("테스트경찰서").fdSbjt(name + "(검정색)을 습득하여 보관하고 있습니다.")
             .build();
+    }
+
+    private static FoundItem foundAt(String atcId, String ymd, String place, String category) {
+        return FoundItem.builder()
+            .atcId(atcId).fdYmd(ymd).fdPrdtNm(TOKEN + " 물건").prdtClNm(category).depPlace(place).build();
     }
 
     private static LostItem lost(String atcId, String ymd, String name) {

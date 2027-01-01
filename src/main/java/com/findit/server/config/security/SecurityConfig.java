@@ -84,7 +84,7 @@ public class SecurityConfig {
             http.authorizeHttpRequests(auth -> auth
                 // CORS preflight
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                // 공개 (health/actuator/swagger)
+                // 공개 (health/actuator/swagger/검색엔진용 페이지)
                 .requestMatchers(securityProperties.getPermitAll().toArray(String[]::new)).permitAll()
                 // 정적 업로드 파일
                 .requestMatchers("/uploads/**").permitAll()

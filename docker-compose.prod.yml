@@ -51,6 +51,9 @@ services:
       JWT_REFRESH_EXP_DAYS: ${JWT_REFRESH_EXP_DAYS:-14}
       # CORS 허용 오리진 — 운영 프론트 URL 필수(미설정 시 localhost 만 허용되어 prod 프론트가 차단됨)
       FRONTEND_BASE_URL: ${FRONTEND_BASE_URL}
+      # 검색엔진용 페이지의 주소 바탕과, 내용을 채워 넣을 프론트 index.html 주소
+      SEO_SITE_URL: ${SEO_SITE_URL:-https://findit.devyoung.dev}
+      SEO_SHELL_URL: ${SEO_SHELL_URL:-https://findit.devyoung.dev/index.html}
       # 아바타 업로드(컨테이너 로컬 디스크)
       UPLOAD_DIR: ${UPLOAD_DIR:-/app/uploads}
       UPLOAD_PUBLIC_BASE: ${UPLOAD_PUBLIC_BASE:-/uploads}

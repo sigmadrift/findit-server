@@ -47,7 +47,7 @@ public class LostItemRepositoryAdapter implements LostItemRepository {
 
     @Override
     public Page<LostItem> search(ItemSearch search, Pageable pageable) {
-        return lostItemJpaRepository.findAll(ItemSearchSpecification.<LostItem>of(search, "lstYmd"), pageable);
+        return lostItemJpaRepository.findAll(ItemSearchSpecification.<LostItem>of(search, "lstYmd", "lstPlace"), pageable);
     }
 
     @Override

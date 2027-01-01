@@ -8,13 +8,13 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.data.jpa.domain.Specification;
 
-/** {@link ItemSearch} 를 습득물·분실물 엔티티의 WHERE 절로 바꾼다. 두 엔티티는 날짜 필드 이름만 다르다. */
+/** {@link ItemSearch} 를 습득물·분실물 엔티티의 WHERE 절로 바꾼다. 두 엔티티는 날짜와 장소 필드 이름만 다르다. */
 public final class ItemSearchSpecification {
 
     private ItemSearchSpecification() {
     }
 
-    public static <T> Specification<T> of(ItemSearch search, String ymdField) {
+    public static <T> Specification<T> of(ItemSearch search, String ymdField, String placeField) {
         return (root, query, cb) -> {
             List<Predicate> all = new ArrayList<>();
             for (List<String> group : search.termGroups()) {
@@ -27,6 +27,9 @@ public final class ItemSearchSpecification {
                 all.add(cb.or(
                     cb.equal(root.get("prdtClNm"), search.category()),
                     cb.like(root.get("prdtClNm"), ContainsPattern.escape(search.category()) + " >%", '\\')));
+            }
+            if (search.place() != null) {
+                all.add(cb.equal(root.get(placeField), search.place()));
             }
             if (search.fromYmd() != null) {
                 all.add(cb.greaterThanOrEqualTo(root.get(ymdField), search.fromYmd()));
