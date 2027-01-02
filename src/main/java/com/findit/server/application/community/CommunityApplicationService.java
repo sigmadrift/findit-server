@@ -10,6 +10,7 @@ import com.findit.server.domain.community.CommunityPostRepository;
 import com.findit.server.domain.community.ReportTarget;
 import com.findit.server.domain.user.Viewer;
 import com.findit.server.exception.ForbiddenException;
+import com.findit.server.infrastructure.storage.UploadedPhotos;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -28,6 +29,7 @@ public class CommunityApplicationService {
     private final ProfileApplicationService profileService;
     private final VisiblePosts visiblePosts;
     private final LockedContent lockedContent;
+    private final UploadedPhotos uploadedPhotos;
 
     @Transactional(readOnly = true)
     public List<CommunityPostResponse> getRecent(int limit) {
@@ -80,17 +82,22 @@ public class CommunityApplicationService {
         CommunityPost post = CommunityPost.create(
             request.title(), request.content(), request.tag(), authorId,
             profileService.requireNickname(authorId), request.imageUrls());
+        uploadedPhotos.requireOwn(authorId, post.getImageUrls());
         return CommunityPostResponse.fromEntity(communityPostRepository.save(post));
     }
 
     @Transactional
     public CommunityPostResponse update(Viewer viewer, String id,
                                         CommunityPostUpdateRequest request) {
+        communityPostRepository.lock(id); // 동시에 들어온 수정이 붙인 사진까지 보고 빠진 사진을 고른다.
         CommunityPost post = visiblePosts.require(id, viewer);
         if (!post.isAuthor(viewer.userId())) {
             throw new ForbiddenException("본인이 작성한 글만 수정할 수 있습니다.");
         }
+        List<String> previousImageUrls = post.getImageUrls();
         post.update(request.title(), request.content(), request.tag(), request.imageUrls());
+        uploadedPhotos.requireOwn(post.getAuthorId(), post.getImageUrls());
+        uploadedPhotos.discardUnused(post.getAuthorId(), previousImageUrls);
         return CommunityPostResponse.fromEntity(communityPostRepository.save(post));
     }
 

@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.findit.server.infrastructure.storage.UploadProperties;
 import com.findit.server.presentation.TestAccounts;
 import com.findit.server.presentation.TestAccounts.Account;
+import com.findit.server.presentation.TestImages;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
@@ -124,7 +125,7 @@ class WithdrawalApiTest {
     }
 
     private String upload(Account account, String path) throws Exception {
-        MockMultipartFile file = new MockMultipartFile("file", "photo.png", "image/png", new byte[] {1, 2, 3});
+        MockMultipartFile file = new MockMultipartFile("file", "photo.png", "image/png", TestImages.png());
         return json.readTree(mvc.perform(multipart(path).file(file).header("Authorization", account.bearer()))
             .andExpect(status().isCreated())
             .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8)).get("data").get("url").asText();

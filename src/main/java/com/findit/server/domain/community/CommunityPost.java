@@ -11,6 +11,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -108,7 +109,9 @@ public class CommunityPost {
             return new ArrayList<>();
         }
         return imageUrls.stream()
-            .filter(s -> s != null && !s.isBlank())
+            .filter(Objects::nonNull)
+            .flatMap(String::lines) // 줄바꿈으로 이어 저장하므로 줄바꿈이 든 값은 읽을 때 여러 주소가 된다.
+            .filter(s -> !s.isBlank())
             .map(String::trim)
             .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
     }
