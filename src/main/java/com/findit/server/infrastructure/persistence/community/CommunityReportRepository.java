@@ -54,13 +54,13 @@ public class CommunityReportRepository {
             + "WHERE target_type = ? AND target_id = ?", at, decision.name(), target.type().name(), target.id()) > 0;
     }
 
-    /** 판정되지 않은 신고를 지운다. 글이면 그 글의 댓글에 들어온 신고도 지운다. */
+    /** 판정되지 않은 신고를 지운다. 글이면 그 글의 댓글에, 댓글이면 그 답글에 들어온 신고도 지운다. */
     public void discardOpen(ReportTarget target) {
-        String column = switch (target.type()) {
-            case POST -> "post_id";
-            case COMMENT -> "target_id";
-        };
-        jdbc.update("DELETE FROM community_report WHERE resolved_at IS NULL AND " + column + " = ?", target.id());
+        switch (target.type()) {
+            case POST -> jdbc.update("DELETE FROM community_report WHERE resolved_at IS NULL AND post_id = ?", target.id());
+            case COMMENT -> jdbc.update("DELETE FROM community_report WHERE resolved_at IS NULL "
+                + "AND target_id IN (SELECT id FROM community_comment WHERE id = ? OR parent_id = ?)", target.id(), target.id());
+        }
     }
 
     public void hide(ReportTarget target, LocalDateTime at) {

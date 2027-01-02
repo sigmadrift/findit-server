@@ -13,8 +13,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 글 행을 잠근 채 글과 댓글을 읽고 지운다. 신고·판정·삭제가 모두 이것을 거쳐 한 글 안에서 차례로 일어난다.
- * 잠그지 않으면 동시에 들어온 신고가 서로를 세지 못하고, 지워진 대상에 신고가 남는다.
+ * 글 행을 잠근 채 글과 댓글을 읽고 지운다. 댓글 작성·신고·판정·삭제가 모두 이것을 거쳐 한 글 안에서 차례로 일어난다.
+ * 잠그지 않으면 동시에 들어온 신고가 서로를 세지 못하고, 지워진 대상에 신고가 남고, 지워지는 댓글에 답글이 달린다.
  */
 @Component
 @RequiredArgsConstructor
@@ -37,7 +37,7 @@ public class LockedContent {
             .orElseThrow(() -> new ResourceNotFoundException("CommunityComment", "id", commentId));
     }
 
-    /** 대상을 지운다. 판정을 기다리던 신고도 지운다. 글을 지우면 그 글의 댓글과 댓글 신고까지 포함한다. */
+    /** 대상을 지운다. 판정을 기다리던 신고도 지운다. 글을 지우면 그 글의 댓글과 댓글 신고까지, 댓글을 지우면 그 답글과 답글 신고까지 포함한다. */
     public void remove(ReportTarget target) {
         reportRepository.discardOpen(target);
         switch (target.type()) {
