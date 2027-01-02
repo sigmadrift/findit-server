@@ -11,6 +11,7 @@ import com.findit.server.domain.community.CommunityPostRepository;
 import com.findit.server.domain.community.ReportTarget;
 import com.findit.server.domain.user.Viewer;
 import com.findit.server.exception.ForbiddenException;
+import com.findit.server.exception.ResourceNotFoundException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +33,7 @@ public class CommunityCommentApplicationService {
     @Transactional(readOnly = true)
     public List<CommentResponse> getByPost(String postId, Viewer viewer) {
         CommunityPost post = visiblePosts.require(postId, viewer);
-        return commentRepository.findByPostIdOrderByCreatedAtAsc(postId).stream()
+        return commentRepository.findThreads(postId).stream()
             .filter(comment -> comment.isVisibleTo(viewer))
             .map(comment -> CommentResponse.of(comment, post, viewer))
             .toList();
@@ -58,9 +59,11 @@ public class CommunityCommentApplicationService {
     @Transactional
     public CommentResponse create(Viewer viewer, String postId, CommentCreateRequest request) {
         String authorId = viewer.requireUserId();
+        lockedContent.post(postId);
         CommunityPost post = visiblePosts.require(postId, viewer);
+        CommunityComment replyTo = request.parentId() == null ? null : requireRepliable(request.parentId());
         CommunityComment comment = CommunityComment.create(
-            postId, request.content(), authorId, profileService.requireNickname(authorId), request.secret());
+            postId, replyTo, request.content(), authorId, profileService.requireNickname(authorId), request.secret());
         return CommentResponse.of(commentRepository.save(comment), post, viewer);
     }
 
@@ -71,5 +74,12 @@ public class CommunityCommentApplicationService {
             throw new ForbiddenException("본인이 작성한 댓글만 삭제할 수 있습니다.");
         }
         lockedContent.remove(ReportTarget.of(comment));
+    }
+
+    /** 숨겨진 댓글에는 그것을 볼 수 있는 작성자와 관리자도 답할 수 없다. */
+    private CommunityComment requireRepliable(String commentId) {
+        return commentRepository.findById(commentId)
+            .filter(comment -> comment.isVisibleTo(Viewer.GUEST))
+            .orElseThrow(() -> new ResourceNotFoundException("CommunityComment", "id", commentId));
     }
 }

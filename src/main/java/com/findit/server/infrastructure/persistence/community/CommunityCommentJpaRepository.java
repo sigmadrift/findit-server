@@ -15,7 +15,10 @@ public interface CommunityCommentJpaRepository extends JpaRepository<CommunityCo
     @Query("SELECT c.postId FROM CommunityComment c WHERE c.id = :id")
     Optional<String> findPostIdById(@Param("id") String id);
 
-    List<CommunityComment> findByPostIdOrderByCreatedAtAsc(String postId);
+    @Query("SELECT c FROM CommunityComment c LEFT JOIN FETCH c.parent p WHERE c.postId = :postId "
+        + "ORDER BY COALESCE(p.createdAt, c.createdAt), COALESCE(p.id, c.id), "
+        + "CASE WHEN p.id IS NULL THEN 0 ELSE 1 END, c.createdAt, c.id")
+    List<CommunityComment> findThreads(@Param("postId") String postId);
 
     List<CommunityComment> findByAuthorIdOrderByCreatedAtDesc(String authorId, Pageable pageable);
 }

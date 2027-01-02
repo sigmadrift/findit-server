@@ -50,7 +50,7 @@ public class CommunityPostRepositoryAdapter implements CommunityPostRepository {
 
     @Override
     public CommunityPost save(CommunityPost post) {
-        return communityPostJpaRepository.save(post);
+        return communityPostJpaRepository.saveAndFlush(post);
     }
 
     @Override

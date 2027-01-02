@@ -13,6 +13,7 @@ import com.findit.server.application.community.dto.CommunityPostResponse;
 import com.findit.server.application.community.dto.CommunityPostUpdateRequest;
 import com.findit.server.application.community.dto.MyCommentResponse;
 import com.findit.server.application.community.dto.ReportCreateRequest;
+import com.findit.server.application.notification.CommentNotificationService;
 import com.findit.server.domain.user.Viewer;
 import com.findit.server.exception.UnauthorizedException;
 import io.micrometer.core.annotation.Timed;
@@ -50,6 +51,7 @@ public class CommunityController {
     private final CommunityCommentApplicationService commentService;
     private final CommunityLikeApplicationService likeService;
     private final CommunityReportService reportService;
+    private final CommentNotificationService commentNotificationService;
 
     @GetMapping
     @Operation(summary = "게시글 페이지 목록",
@@ -156,7 +158,7 @@ public class CommunityController {
     }
 
     @GetMapping("/{postId}/comments")
-    @Operation(summary = "댓글 목록", description = "게시글의 댓글을 작성순으로 조회합니다. 읽을 수 없는 비밀 댓글은 content=null, readable=false 입니다.")
+    @Operation(summary = "댓글 목록", description = "뿌리 댓글은 작성순이고 각 뿌리 바로 뒤에 그 답글이 작성순으로 옵니다. 읽을 수 없는 비밀 댓글은 content=null, readable=false 입니다.")
     public ResponseEntity<ApiResponse<List<CommentResponse>>> getComments(
             Viewer viewer,
             @PathVariable String postId) {
@@ -164,17 +166,20 @@ public class CommunityController {
     }
 
     @PostMapping("/{postId}/comments")
-    @Operation(summary = "댓글 작성", description = "로그인한 사용자가 댓글을 작성합니다.")
+    @Operation(summary = "댓글 작성",
+        description = "로그인한 사용자가 댓글을 작성합니다. parentId 를 주면 답글이 됩니다. "
+            + "parentId 가 다른 글의 댓글이면 400, 없거나 숨겨진 댓글이면 404 입니다.")
     public ResponseEntity<ApiResponse<CommentResponse>> createComment(
             Viewer viewer,
             @PathVariable String postId,
             @RequestBody @Valid CommentCreateRequest request) {
         CommentResponse created = commentService.create(viewer, postId, request);
+        commentNotificationService.notifyNewComment(created.id());
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("작성 성공", created));
     }
 
     @DeleteMapping("/comments/{commentId}")
-    @Operation(summary = "댓글 삭제", description = "작성자 본인만 댓글을 삭제합니다.")
+    @Operation(summary = "댓글 삭제", description = "작성자 본인만 댓글을 삭제합니다. 답글도 함께 지워집니다.")
     public ResponseEntity<ApiResponse<Void>> deleteComment(
             @AuthenticationPrincipal String userId,
             @PathVariable String commentId) {

@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
 public record CommentResponse(
     @Schema(description = "댓글 ID(UUID)") String id,
     @Schema(description = "게시글 ID") String postId,
+    @Schema(description = "답글이 붙은 뿌리 댓글 ID. 뿌리 댓글이면 null") String parentId,
+    @Schema(description = "답을 받는 사람의 닉네임. 뿌리 댓글이거나 받는 사람이 탈퇴했으면 null") String replyToNickname,
     @Schema(description = "내용. 읽을 수 없는 비밀 댓글이면 null") String content,
     @Schema(description = "작성자 ID") String authorId,
     @Schema(description = "작성자 닉네임") String authorNickname,
@@ -26,6 +28,8 @@ public record CommentResponse(
         return new CommentResponse(
             comment.getId(),
             comment.getPostId(),
+            comment.getParent() == null ? null : comment.getParent().getId(),
+            comment.getReplyToNickname(),
             readable ? comment.getContent() : null,
             comment.getAuthorId(),
             comment.getAuthorNickname(),

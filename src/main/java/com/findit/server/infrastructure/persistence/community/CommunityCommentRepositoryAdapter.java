@@ -25,8 +25,8 @@ public class CommunityCommentRepositoryAdapter implements CommunityCommentReposi
     }
 
     @Override
-    public List<CommunityComment> findByPostIdOrderByCreatedAtAsc(String postId) {
-        return jpaRepository.findByPostIdOrderByCreatedAtAsc(postId);
+    public List<CommunityComment> findThreads(String postId) {
+        return jpaRepository.findThreads(postId);
     }
 
     @Override
@@ -36,7 +36,7 @@ public class CommunityCommentRepositoryAdapter implements CommunityCommentReposi
 
     @Override
     public CommunityComment save(CommunityComment comment) {
-        return jpaRepository.save(comment);
+        return jpaRepository.saveAndFlush(comment);
     }
 
     @Override
