@@ -72,8 +72,9 @@ public class WebMvcConfig implements WebMvcConfigurer {
         }
         String location = Paths.get(uploadProperties.getDir())
                 .toAbsolutePath().normalize().toUri().toString();
+        // 폴더가 아직 없으면 toUri 가 끝에 / 를 붙이지 않는다. 그대로 두면 첫 업로드로 폴더가 생겨도 파일이 열리지 않는다.
         registry.addResourceHandler(base + "/**")
-                .addResourceLocations(location);
+                .addResourceLocations(location.endsWith("/") ? location : location + "/");
     }
 
     /**

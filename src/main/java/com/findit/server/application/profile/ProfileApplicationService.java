@@ -10,6 +10,8 @@ import com.findit.server.domain.profile.ProfileRepository;
 import com.findit.server.exception.ForbiddenException;
 import com.findit.server.exception.InvalidRequestException;
 import com.findit.server.exception.ResourceNotFoundException;
+import com.findit.server.infrastructure.storage.UploadedPhotos;
+import java.util.Collections;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProfileApplicationService {
 
     private final ProfileRepository profileRepository;
+    private final UploadedPhotos uploadedPhotos;
 
     @Transactional(readOnly = true)
     public PublicProfileResponse getById(String id) {
@@ -70,8 +73,10 @@ public class ProfileApplicationService {
     @Transactional
     public ProfileResponse upsert(String userId, ProfileUpsertRequest request) {
         Nickname nickname = claimNickname(request.nickname(), userId);
+        uploadedPhotos.requireOwn(userId, Collections.singletonList(request.avatarUrl()));
         Profile profile = profileRepository.findById(userId)
             .map(existing -> {
+                discardAvatar(existing);
                 existing.update(request.email(), nickname, request.state(),
                     request.city(), request.keywords(), request.avatarUrl());
                 return existing;
@@ -87,6 +92,8 @@ public class ProfileApplicationService {
     public ProfileResponse update(String userId, ProfileUpsertRequest request) {
         Profile profile = profileRepository.findById(userId)
             .orElseThrow(() -> new ResourceNotFoundException("Profile", "id", userId));
+        uploadedPhotos.requireOwn(userId, Collections.singletonList(request.avatarUrl()));
+        discardAvatar(profile);
         profile.update(request.email(), claimNickname(request.nickname(), userId), request.state(),
             request.city(), request.keywords(), request.avatarUrl());
         return ProfileResponse.fromEntity(profileRepository.save(profile));
@@ -94,9 +101,14 @@ public class ProfileApplicationService {
 
     @Transactional
     public void delete(String userId) {
-        if (profileRepository.findById(userId).isEmpty()) {
-            throw new ResourceNotFoundException("Profile", "id", userId);
-        }
+        Profile profile = profileRepository.findById(userId)
+            .orElseThrow(() -> new ResourceNotFoundException("Profile", "id", userId));
+        discardAvatar(profile);
         profileRepository.deleteById(userId);
+    }
+
+    /** 커밋된 뒤 이 프로필이 더는 쓰지 않으면 지금 아바타 파일을 지운다. */
+    private void discardAvatar(Profile profile) {
+        uploadedPhotos.discardUnused(profile.getId(), Collections.singletonList(profile.getAvatarUrl()));
     }
 }

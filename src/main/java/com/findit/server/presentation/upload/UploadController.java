@@ -27,7 +27,7 @@ public class UploadController {
     private final LocalFileStorageService fileStorageService;
 
     @PostMapping(value = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "아바타 업로드", description = "프로필 이미지를 업로드하고 공개 URL을 반환합니다.")
+    @Operation(summary = "아바타 업로드", description = "프로필 이미지(JPG, PNG, GIF, 5MB 이하)를 올리고 공개 URL을 반환합니다. 촬영 위치 같은 메타데이터는 지우고 저장합니다.")
     public ResponseEntity<ApiResponse<UploadResponse>> uploadAvatar(
             @AuthenticationPrincipal String userId,
             @RequestParam("file") MultipartFile file) {
@@ -37,7 +37,7 @@ public class UploadController {
     }
 
     @PostMapping(value = "/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "이미지 업로드", description = "커뮤니티 게시글용 이미지를 업로드하고 공개 URL을 반환합니다.")
+    @Operation(summary = "이미지 업로드", description = "커뮤니티 게시글용 이미지(JPG, PNG, GIF, 5MB 이하)를 올리고 공개 URL을 반환합니다. 촬영 위치 같은 메타데이터는 지우고 저장합니다.")
     public ResponseEntity<ApiResponse<UploadResponse>> uploadImage(
             @AuthenticationPrincipal String userId,
             @RequestParam("file") MultipartFile file) {

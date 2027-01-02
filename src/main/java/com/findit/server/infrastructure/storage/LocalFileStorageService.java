@@ -1,33 +1,42 @@
 package com.findit.server.infrastructure.storage;
 
 import com.findit.server.exception.InvalidRequestException;
+import com.findit.server.infrastructure.storage.ImageSanitizer.SanitizedImage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
-import java.util.Set;
+import java.util.Optional;
 import java.util.UUID;
-import lombok.RequiredArgsConstructor;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileSystemUtils;
-import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * 업로드 파일을 서버 로컬 디스크에 저장하고 공개 URL을 반환한다.
+ * 업로드 사진을 메타데이터를 뗀 뒤 서버 로컬 디스크에 저장하고 공개 URL을 반환한다.
  */
 @Service
-@RequiredArgsConstructor
 public class LocalFileStorageService {
 
-    private static final Set<String> ALLOWED_EXT = Set.of("jpg", "jpeg", "png", "gif", "webp");
     private static final long MAX_SIZE_BYTES = 5L * 1024 * 1024; // 5MB
     private static final List<String> CATEGORIES = List.of("avatars", "community");
 
     private final UploadProperties properties;
+    private final String publicBase;
+    private final Pattern issuedUrl;
+
+    public LocalFileStorageService(UploadProperties properties) {
+        this.properties = properties;
+        String base = properties.getPublicBase();
+        this.publicBase = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
+        String uuid = "[0-9a-f-]{36}";
+        this.issuedUrl = Pattern.compile(Pattern.quote(publicBase)
+            + "/(?<path>(?:" + String.join("|", CATEGORIES) + ")/(?<owner>" + uuid + ")/" + uuid + "\\.[a-z]{3,4})");
+    }
 
     /**
      * 아바타 이미지를 저장하고 공개 URL을 반환한다.
@@ -68,27 +77,33 @@ public class LocalFileStorageService {
         }
     }
 
+    /** 이 서버가 내준 업로드 주소이면 올린 사용자의 ID. 남의 호스트, 상위 폴더로 나가는 주소처럼 형태가 다르면 비어 있다. */
+    public Optional<String> ownerOf(String publicUrl) {
+        Matcher matcher = issuedUrl.matcher(publicUrl == null ? "" : publicUrl);
+        return matcher.matches() ? Optional.of(matcher.group("owner")) : Optional.empty();
+    }
+
+    /** 이 서버가 내준 업로드 주소의 파일을 지운다. 이미 없으면 아무것도 하지 않는다. */
+    public void delete(String publicUrl) throws IOException {
+        Matcher matcher = issuedUrl.matcher(publicUrl);
+        if (!matcher.matches()) {
+            throw new IllegalArgumentException("업로드 주소가 아닙니다.");
+        }
+        Files.deleteIfExists(Paths.get(properties.getDir()).resolve(matcher.group("path")));
+    }
+
     private String store(String category, String userId, MultipartFile file) {
         validate(file);
-        String ext = resolveExtension(file.getOriginalFilename());
-        String filename = UUID.randomUUID() + "." + ext;
-        String relativePath = category + "/" + userId + "/" + filename;
-
         try {
+            SanitizedImage image = ImageSanitizer.sanitize(file.getBytes());
+            String relativePath = category + "/" + userId + "/" + UUID.randomUUID() + "." + image.extension();
             Path target = Paths.get(properties.getDir()).resolve(relativePath).normalize();
             Files.createDirectories(target.getParent());
-            try (var in = file.getInputStream()) {
-                Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
-            }
+            Files.write(target, image.bytes());
+            return publicBase + "/" + relativePath;
         } catch (IOException e) {
             throw new InvalidRequestException("파일 저장에 실패했습니다: " + e.getMessage());
         }
-
-        String base = properties.getPublicBase();
-        if (base.endsWith("/")) {
-            base = base.substring(0, base.length() - 1);
-        }
-        return base + "/" + relativePath;
     }
 
     private void validate(MultipartFile file) {
@@ -98,18 +113,5 @@ public class LocalFileStorageService {
         if (file.getSize() > MAX_SIZE_BYTES) {
             throw new InvalidRequestException("파일 크기는 5MB를 초과할 수 없습니다.");
         }
-    }
-
-    private String resolveExtension(String originalFilename) {
-        String ext = StringUtils.getFilenameExtension(
-            originalFilename == null ? "" : originalFilename);
-        if (ext == null) {
-            throw new InvalidRequestException("파일 확장자를 확인할 수 없습니다.");
-        }
-        ext = ext.toLowerCase();
-        if (!ALLOWED_EXT.contains(ext)) {
-            throw new InvalidRequestException("이미지 파일(jpg, png, gif, webp)만 업로드할 수 있습니다.");
-        }
-        return ext;
     }
 }
