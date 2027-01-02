@@ -47,7 +47,8 @@ class WithdrawalApiTest {
         "password_reset_tokens", "user_id",
         "user_identities", "user_id",
         "community", "author_id",
-        "community_comment", "author_id");
+        "community_comment", "author_id",
+        "community_report", "reporter_id");
 
     @Autowired
     MockMvc mvc;
@@ -74,6 +75,9 @@ class WithdrawalApiTest {
             .andExpect(status().isOk());
         mvc.perform(post("/api/community/" + leaverPost + "/likes").header("Authorization", stayer.bearer()))
             .andExpect(status().isOk());
+        mvc.perform(post("/api/community/" + stayerPost + "/reports").header("Authorization", leaver.bearer())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"SPAM\"}"))
+            .andExpect(status().isCreated());
         for (Account account : List.of(leaver, stayer)) {
             mvc.perform(post("/api/bookmarks").header("Authorization", account.bearer())
                     .contentType(MediaType.APPLICATION_JSON).content("{\"itemId\":\"F2026000001\"}"))
@@ -94,6 +98,11 @@ class WithdrawalApiTest {
             assertThat(jdbc.queryForObject("SELECT count(*) FROM " + table.getKey() + " WHERE " + table.getValue() + " = ?",
                 Integer.class, leaver.id())).as(table.getKey()).isZero();
         }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM community_report WHERE target_id = ?", Integer.class, stayerPost))
+            .as("신고 자체는 남는다").isEqualTo(1);
+        mvc.perform(post("/api/community/" + stayerPost + "/reports").header("Authorization", leaver.bearer())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"SPAM\"}"))
+            .andExpect(status().isUnauthorized()); // 탈퇴 전 토큰으로 다시 신고할 수 없다.
         mvc.perform(get("/api/community/" + leaverPost))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.authorId").doesNotExist())

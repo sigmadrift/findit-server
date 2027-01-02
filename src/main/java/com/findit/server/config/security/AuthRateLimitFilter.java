@@ -20,7 +20,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * 인증 관련 엔드포인트에 대한 단순 인메모리 IP별 고정 윈도우 레이트 리미터.
+ * 인증과 신고 엔드포인트에 대한 단순 인메모리 IP별 고정 윈도우 레이트 리미터.
  * 외부 의존성 없이 {@link ConcurrentHashMap} 기반으로 동작한다(단일 인스턴스 기준).
  *
  * <ul>
@@ -28,6 +28,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  *   <li>POST /api/auth/oauth/{provider}/start, /login : 각 10회/분(제공자 합산)</li>
  *   <li>POST /api/auth/request-password-reset : 5회/시간</li>
  *   <li>POST /api/auth/reset-password : 5회/시간</li>
+ *   <li>POST /api/community/.../reports : 10회/분(글·댓글 신고 합산)</li>
  * </ul>
  * 초과 시 표준 {@link ApiResponse} 오류 형식으로 429를 반환한다.
  */
@@ -45,7 +46,8 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
         new Limit("/api/auth/oauth/*/start", 10, MINUTE_MILLIS),
         new Limit("/api/auth/oauth/*/login", 10, MINUTE_MILLIS),
         new Limit("/api/auth/request-password-reset", 5, HOUR_MILLIS),
-        new Limit("/api/auth/reset-password", 5, HOUR_MILLIS)
+        new Limit("/api/auth/reset-password", 5, HOUR_MILLIS),
+        new Limit("/api/community/**/reports", 10, MINUTE_MILLIS)
     };
 
     /** key = path|ip, value = 현재 윈도우 카운터 */

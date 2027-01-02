@@ -68,6 +68,7 @@ public class PasswordResetService {
             .orElseThrow(() -> new InvalidRequestException("사용자를 찾을 수 없습니다."));
         user.changePassword(passwordEncoder.encode(request.newPassword()));
         user.invalidateTokens();
+        user.markEmailVerified();
         userRepository.save(user);
         token.markUsed();
         tokenRepository.save(token);

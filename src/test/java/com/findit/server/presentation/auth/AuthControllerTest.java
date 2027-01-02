@@ -54,7 +54,7 @@ public class AuthControllerTest {
     private ObjectMapper objectMapper;
 
     private AuthTokenResponse sampleTokens() {
-        AuthUser user = new AuthUser("u-1", "user@example.com", "길동", "서울특별시", "강남구", "", null, true);
+        AuthUser user = new AuthUser("u-1", "user@example.com", "길동", "서울특별시", "강남구", "", null, true, false);
         return AuthTokenResponse.of("access-token", "refresh-token", 3600, user);
     }
 

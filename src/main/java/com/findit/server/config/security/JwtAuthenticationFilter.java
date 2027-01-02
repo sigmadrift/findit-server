@@ -20,6 +20,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
  */
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
+    /** 인증의 details. 토큰을 발급할 때의 사용자 토큰 버전이다. 지금 버전과 같은지는 확인하지 않은 값이다. */
+    record Token(Integer version) {
+    }
+
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final JwtTokenProvider tokenProvider;
@@ -40,6 +44,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 && SecurityContextHolder.getContext().getAuthentication() == null) {
                 var authentication = new UsernamePasswordAuthenticationToken(
                     userId, null, List.of(new SimpleGrantedAuthority("ROLE_USER")));
+                authentication.setDetails(new Token(tokenProvider.getTokenVersion(token, false)));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         }

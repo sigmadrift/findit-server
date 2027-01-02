@@ -1,12 +1,17 @@
 package com.findit.server.config;
 
+import com.findit.server.application.auth.AdminAccess;
+import com.findit.server.config.security.ViewerArgumentResolver;
 import com.findit.server.infrastructure.storage.UploadProperties;
 import com.findit.server.interceptor.RequestCounterInterceptor;
 import java.nio.file.Paths;
+import java.util.List;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
@@ -24,13 +29,21 @@ public class WebMvcConfig implements WebMvcConfigurer {
     private final UploadProperties uploadProperties;
 
     private final FrontendOrigins frontendOrigins;
+    private final ObjectProvider<AdminAccess> adminAccess;
 
     public WebMvcConfig(RequestCounterInterceptor requestCounterInterceptor,
                         UploadProperties uploadProperties,
-                        @Value("${app.frontend.base-url:}") String frontendBaseUrl) {
+                        @Value("${app.frontend.base-url:}") String frontendBaseUrl,
+                        ObjectProvider<AdminAccess> adminAccess) {
         this.requestCounterInterceptor = requestCounterInterceptor;
         this.uploadProperties = uploadProperties;
         this.frontendOrigins = new FrontendOrigins(frontendBaseUrl);
+        this.adminAccess = adminAccess;
+    }
+
+    @Override
+    public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
+        resolvers.add(new ViewerArgumentResolver(adminAccess));
     }
 
     @Bean

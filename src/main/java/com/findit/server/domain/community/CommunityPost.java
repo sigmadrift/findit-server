@@ -1,5 +1,6 @@
 package com.findit.server.domain.community;
 
+import com.findit.server.domain.user.Viewer;
 import jakarta.persistence.Access;
 import jakarta.persistence.AccessType;
 import jakarta.persistence.Column;
@@ -47,6 +48,10 @@ public class CommunityPost {
     @Convert(converter = StringListConverter.class)
     @Column(name = "image_urls", columnDefinition = "TEXT")
     private List<String> imageUrls = new ArrayList<>();
+
+    /** 신고로 숨긴 시각. 신고 처리(CommunityReportRepository)만 바꾼다. 작성자의 동시 수정이 숨김을 덮어쓰지 않게 여기서는 읽기만 한다. */
+    @Column(name = "hidden_at", insertable = false, updatable = false)
+    private LocalDateTime hiddenAt;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -111,6 +116,15 @@ public class CommunityPost {
     /** 주어진 사용자가 이 글의 작성자인지. */
     public boolean isAuthor(String userId) {
         return authorId != null && authorId.equals(userId);
+    }
+
+    public boolean isHidden() {
+        return hiddenAt != null;
+    }
+
+    /** 숨겨진 글은 작성자와 관리자에게만 보인다. */
+    public boolean isVisibleTo(Viewer viewer) {
+        return !isHidden() || viewer.admin() || isAuthor(viewer.userId());
     }
 
     public String getId() {

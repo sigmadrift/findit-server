@@ -11,6 +11,7 @@ import com.findit.server.application.auth.dto.PasswordResetRequest;
 import com.findit.server.application.auth.dto.RefreshRequest;
 import com.findit.server.application.auth.dto.SignUpRequest;
 import com.findit.server.application.common.ApiResponse;
+import com.findit.server.domain.user.Viewer;
 import io.micrometer.core.annotation.Timed;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -64,8 +65,8 @@ public class AuthController {
 
     @GetMapping("/me")
     @Operation(summary = "내 정보 조회", description = "현재 로그인한 사용자 정보를 조회합니다.")
-    public ResponseEntity<ApiResponse<AuthUser>> me(@AuthenticationPrincipal String userId) {
-        return ResponseEntity.ok(ApiResponse.success(authService.getMe(userId)));
+    public ResponseEntity<ApiResponse<AuthUser>> me(Viewer viewer) {
+        return ResponseEntity.ok(ApiResponse.success(authService.getMe(viewer)));
     }
 
     @PostMapping("/logout")

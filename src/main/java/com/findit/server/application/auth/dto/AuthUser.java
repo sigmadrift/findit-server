@@ -13,12 +13,14 @@ public record AuthUser(
     @Schema(description = "군/구") String city,
     @Schema(description = "관심 키워드") String keywords,
     @Schema(description = "아바타 URL") String avatarUrl,
-    @Schema(description = "비밀번호가 있는지. 소셜 계정으로만 가입했으면 false") boolean hasPassword
+    @Schema(description = "비밀번호가 있는지. 소셜 계정으로만 가입했으면 false") boolean hasPassword,
+    @Schema(description = "관리자인지") boolean admin
 ) {
 
-    public static AuthUser of(User user, Profile profile) {
+    public static AuthUser of(User user, Profile profile, boolean admin) {
         if (profile == null) {
-            return new AuthUser(user.getId(), user.getEmail(), null, null, null, null, null, user.hasPassword());
+            return new AuthUser(user.getId(), user.getEmail(), null, null, null, null, null, user.hasPassword(),
+                admin);
         }
         return new AuthUser(
             user.getId(),
@@ -28,7 +30,8 @@ public record AuthUser(
             profile.getCity(),
             profile.getKeywords(),
             profile.getAvatarUrl(),
-            user.hasPassword()
+            user.hasPassword(),
+            admin
         );
     }
 }

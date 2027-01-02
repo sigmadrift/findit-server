@@ -20,6 +20,11 @@ public class CommunityCommentRepositoryAdapter implements CommunityCommentReposi
     }
 
     @Override
+    public Optional<String> findPostId(String commentId) {
+        return jpaRepository.findPostIdById(commentId);
+    }
+
+    @Override
     public List<CommunityComment> findByPostIdOrderByCreatedAtAsc(String postId) {
         return jpaRepository.findByPostIdOrderByCreatedAtAsc(postId);
     }

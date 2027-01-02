@@ -20,7 +20,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
  * <p>두 가지 인증이 공존한다:
  * <ul>
  *   <li>분실/습득물 등 데이터 API : 기존 {@code X-API-KEY} (ApiKeyAuthenticationFilter)</li>
- *   <li>사용자 도메인(/api/auth, /api/profiles, /api/community, /api/uploads) : JWT
+ *   <li>사용자 도메인(/api/auth, /api/profiles, /api/community, /api/uploads, /api/admin 등) : JWT
  *       (JwtAuthenticationFilter). 이 경로들은 API 키 필터가 건너뛴다(SecurityProperties.jwtPaths).</li>
  * </ul>
  * CORS preflight(OPTIONS)는 항상 허용하며, 실제 CORS 헤더는 {@code WebMvcConfig} 가 처리한다.
@@ -103,6 +103,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/uploads/**").authenticated()
                 .requestMatchers("/api/bookmarks/**").authenticated()
                 .requestMatchers("/api/notifications/**").authenticated()
+                // 관리자인지는 CommunityReportService 가 Viewer 로 본다(아니면 403)
+                .requestMatchers("/api/admin/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/community/**").authenticated()
                 .requestMatchers(HttpMethod.PUT, "/api/community/**").authenticated()
                 .requestMatchers(HttpMethod.DELETE, "/api/community/**").authenticated()

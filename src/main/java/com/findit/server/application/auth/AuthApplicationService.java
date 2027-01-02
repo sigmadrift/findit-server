@@ -15,6 +15,7 @@ import com.findit.server.domain.user.User;
 import com.findit.server.domain.user.UserIdentity;
 import com.findit.server.domain.user.UserIdentityRepository;
 import com.findit.server.domain.user.UserRepository;
+import com.findit.server.domain.user.Viewer;
 import com.findit.server.exception.InvalidRequestException;
 import com.findit.server.exception.ResourceNotFoundException;
 import com.findit.server.exception.UnauthorizedException;
@@ -39,6 +40,7 @@ public class AuthApplicationService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider tokenProvider;
     private final AccountEraser accountEraser;
+    private final AdminAccess adminAccess;
     private final LocalFileStorageService fileStorage;
 
     @Transactional
@@ -94,11 +96,14 @@ public class AuthApplicationService {
         if (isNewUser) {
             profileRepository.save(Profile.create(user.getId(), email, null, null, null, "", null));
         }
-        if (!isNewUser && user.hasPassword()) {
-            // 가입할 때 이메일 소유를 확인하지 않으므로 이 비밀번호는 남이 먼저 만들어 둔 것일 수 있다.
-            // 제공자가 이메일 주인을 확인했으니 비밀번호와 기존 토큰을 버린다. 주인은 재설정으로 다시 만들 수 있다.
-            user.clearPassword();
-            user.invalidateTokens();
+        if (!isNewUser) {
+            if (user.hasPassword()) {
+                // 가입할 때 이메일 소유를 확인하지 않으므로 이 비밀번호는 남이 먼저 만들어 둔 것일 수 있다.
+                // 제공자가 이메일 주인을 확인했으니 비밀번호와 기존 토큰을 버린다. 주인은 재설정으로 다시 만들 수 있다.
+                user.clearPassword();
+                user.invalidateTokens();
+            }
+            user.markEmailVerified();
             userRepository.save(user);
         }
         identityRepository.save(new UserIdentity(key, user.getId()));
@@ -135,11 +140,12 @@ public class AuthApplicationService {
     }
 
     @Transactional(readOnly = true)
-    public AuthUser getMe(String userId) {
+    public AuthUser getMe(Viewer viewer) {
+        String userId = viewer.requireUserId();
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
         Profile profile = profileRepository.findById(userId).orElse(null);
-        return AuthUser.of(user, profile);
+        return AuthUser.of(user, profile, viewer.admin());
     }
 
     /**
@@ -177,7 +183,7 @@ public class AuthApplicationService {
         String refreshToken = tokenProvider.createRefreshToken(
             user.getId(), user.getTokenVersion());
         return AuthTokenResponse.of(accessToken, refreshToken,
-            tokenProvider.getAccessExpiresInSeconds(), AuthUser.of(user, profile));
+            tokenProvider.getAccessExpiresInSeconds(), AuthUser.of(user, profile, adminAccess.isAdmin(user)));
     }
 
     private String normalizeEmail(String email) {
