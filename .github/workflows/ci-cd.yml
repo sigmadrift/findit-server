@@ -73,6 +73,12 @@
         KAKAO_CLIENT_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
         # 선택. 시크릿이 없으면 빈 값이 되고 게시판 관리자가 없다.
         ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+        # 선택. 없으면 비밀번호 재설정 메일이 나가지 않는다.
+        SMTP_HOST: ${{ secrets.SMTP_HOST }}
+        SMTP_PORT: ${{ secrets.SMTP_PORT }}
+        SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+        SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+        MAIL_FROM: ${{ secrets.MAIL_FROM }}
         JWT_SECRET: ${{ secrets.JWT_SECRET }}
         FRONTEND_BASE_URL: ${{ secrets.FRONTEND_BASE_URL }}
       steps:
@@ -89,7 +95,7 @@
         - name: SSH Deploy
           uses: appleboy/ssh-action@v1.0.3
           with:
-            envs: IMAGE_NAME,IMAGE_TAG,GHCR_USERNAME,GHCR_PAT,DB_PASSWORD,API_SECURITY_KEY,POLICE_API_SERVICE_KEY,GG_OPENAPI_KEY,GOOGLE_OAUTH_CLIENT_ID,GOOGLE_OAUTH_CLIENT_SECRET,KAKAO_REST_API_KEY,KAKAO_CLIENT_SECRET,ADMIN_EMAILS,JWT_SECRET,FRONTEND_BASE_URL
+            envs: IMAGE_NAME,IMAGE_TAG,GHCR_USERNAME,GHCR_PAT,DB_PASSWORD,API_SECURITY_KEY,POLICE_API_SERVICE_KEY,GG_OPENAPI_KEY,GOOGLE_OAUTH_CLIENT_ID,GOOGLE_OAUTH_CLIENT_SECRET,KAKAO_REST_API_KEY,KAKAO_CLIENT_SECRET,ADMIN_EMAILS,SMTP_HOST,SMTP_PORT,SMTP_USERNAME,SMTP_PASSWORD,MAIL_FROM,JWT_SECRET,FRONTEND_BASE_URL
             host: ${{ secrets.SSH_HOST }}
             username: ${{ secrets.SSH_USER }}
             key: ${{ secrets.SSH_KEY }}
@@ -155,6 +161,11 @@
               KAKAO_REST_API_KEY=${KAKAO_REST_API_KEY:-}
               KAKAO_CLIENT_SECRET=${KAKAO_CLIENT_SECRET:-}
               ADMIN_EMAILS=${ADMIN_EMAILS:-}
+              SMTP_HOST=${SMTP_HOST:-}
+              SMTP_PORT=${SMTP_PORT:-}
+              SMTP_USERNAME=${SMTP_USERNAME:-}
+              SMTP_PASSWORD=${SMTP_PASSWORD:-}
+              MAIL_FROM=${MAIL_FROM:-}
               JWT_SECRET=$JWT_SECRET
               FRONTEND_BASE_URL=$FRONTEND_BASE_URL
               EOF
