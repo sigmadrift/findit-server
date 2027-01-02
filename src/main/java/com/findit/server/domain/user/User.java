@@ -34,6 +34,10 @@ public class User {
     @Column(name = "token_version", nullable = false)
     private int tokenVersion;
 
+    /** 이메일이 본인 것임을 확인한 시각. 이메일 가입은 확인하지 않으므로 null 로 시작한다. */
+    @Column(name = "email_verified_at")
+    private LocalDateTime emailVerifiedAt;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -75,7 +79,22 @@ public class User {
      */
     public static User createWithoutPassword(String verifiedEmail) {
         String email = verifiedEmail == null ? null : verifiedEmail.trim().toLowerCase();
-        return new User(UUID.randomUUID().toString(), email, null);
+        User user = new User(UUID.randomUUID().toString(), email, null);
+        if (email != null) {
+            user.markEmailVerified();
+        }
+        return user;
+    }
+
+    /** 이 이메일을 받는 사람이 본인임이 확인됐다(제공자가 검증했거나, 메일로 받은 링크를 썼다). */
+    public void markEmailVerified() {
+        if (emailVerifiedAt == null) {
+            emailVerifiedAt = LocalDateTime.now();
+        }
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerifiedAt != null;
     }
 
     public boolean hasPassword() {

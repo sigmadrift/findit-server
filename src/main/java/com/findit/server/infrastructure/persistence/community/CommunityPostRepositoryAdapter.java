@@ -22,8 +22,13 @@ public class CommunityPostRepositoryAdapter implements CommunityPostRepository {
     }
 
     @Override
+    public void lock(String id) {
+        communityPostJpaRepository.lockById(id);
+    }
+
+    @Override
     public List<CommunityPost> findRecent(Pageable pageable) {
-        return communityPostJpaRepository.findAllByOrderByCreatedAtDesc(pageable);
+        return communityPostJpaRepository.findByHiddenAtIsNullOrderByCreatedAtDesc(pageable);
     }
 
     @Override
@@ -34,8 +39,8 @@ public class CommunityPostRepositoryAdapter implements CommunityPostRepository {
     @Override
     public Page<CommunityPost> findPage(String tag, Pageable pageable) {
         return StringUtils.hasText(tag)
-            ? communityPostJpaRepository.findByTag(tag.trim(), pageable)
-            : communityPostJpaRepository.findAll(pageable);
+            ? communityPostJpaRepository.findByTagAndHiddenAtIsNull(tag.trim(), pageable)
+            : communityPostJpaRepository.findByHiddenAtIsNull(pageable);
     }
 
     @Override

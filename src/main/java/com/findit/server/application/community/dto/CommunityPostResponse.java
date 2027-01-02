@@ -16,6 +16,7 @@ public record CommunityPostResponse(
     @Schema(description = "첨부 이미지 URL 목록") List<String> imageUrls,
     @Schema(description = "좋아요 수") long likeCount,
     @Schema(description = "내가 좋아요한 상태") boolean liked,
+    @Schema(description = "신고로 숨겨졌는지. 숨겨진 글은 작성자와 관리자만 받는다") boolean hidden,
     @Schema(description = "작성 시각") LocalDateTime createdAt,
     @Schema(description = "수정 시각") LocalDateTime updatedAt
 ) {
@@ -39,6 +40,7 @@ public record CommunityPostResponse(
             post.getImageUrls(),
             likeCount,
             liked,
+            post.isHidden(),
             post.getCreatedAt(),
             post.getUpdatedAt()
         );

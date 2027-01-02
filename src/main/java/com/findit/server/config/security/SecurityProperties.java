@@ -34,6 +34,7 @@ public class SecurityProperties {
         "/api/uploads/**",
         "/api/bookmarks/**",
         "/api/notifications/**",
+        "/api/admin/**",
         "/uploads/**"
     ));
 

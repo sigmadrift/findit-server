@@ -8,8 +8,9 @@ import com.findit.server.domain.community.CommunityComment;
 import com.findit.server.domain.community.CommunityCommentRepository;
 import com.findit.server.domain.community.CommunityPost;
 import com.findit.server.domain.community.CommunityPostRepository;
+import com.findit.server.domain.community.ReportTarget;
+import com.findit.server.domain.user.Viewer;
 import com.findit.server.exception.ForbiddenException;
-import com.findit.server.exception.ResourceNotFoundException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,53 +26,50 @@ public class CommunityCommentApplicationService {
     private final CommunityCommentRepository commentRepository;
     private final CommunityPostRepository postRepository;
     private final ProfileApplicationService profileService;
+    private final VisiblePosts visiblePosts;
+    private final LockedContent lockedContent;
 
     @Transactional(readOnly = true)
-    public List<CommentResponse> getByPost(String postId) {
-        ensurePostExists(postId);
+    public List<CommentResponse> getByPost(String postId, Viewer viewer) {
+        CommunityPost post = visiblePosts.require(postId, viewer);
         return commentRepository.findByPostIdOrderByCreatedAtAsc(postId).stream()
-            .map(CommentResponse::fromEntity)
+            .filter(comment -> comment.isVisibleTo(viewer))
+            .map(comment -> CommentResponse.of(comment, post, viewer))
             .toList();
     }
 
-    /** 내가 쓴 댓글(최신순, 원문 제목 포함). 최대 200개. */
+    /** 내가 쓴 댓글(최신순, 원문 제목 포함). 최대 200개. 내가 볼 수 없게 숨겨진 글의 제목은 주지 않는다. */
     @Transactional(readOnly = true)
-    public List<MyCommentResponse> getMyComments(String authorId) {
+    public List<MyCommentResponse> getMyComments(Viewer viewer) {
         List<CommunityComment> comments =
-            commentRepository.findByAuthor(authorId, PageRequest.of(0, 200));
+            commentRepository.findByAuthor(viewer.requireUserId(), PageRequest.of(0, 200));
         Map<String, String> titleCache = new HashMap<>();
         return comments.stream()
             .map(c -> new MyCommentResponse(
                 c.getId(),
                 c.getPostId(),
                 titleCache.computeIfAbsent(c.getPostId(), pid -> postRepository.findById(pid)
-                    .map(CommunityPost::getTitle).orElse("(삭제된 글)")),
+                    .map(post -> post.isVisibleTo(viewer) ? post.getTitle() : "(숨겨진 글)").orElse("(삭제된 글)")),
                 c.getContent(),
                 c.getCreatedAt()))
             .toList();
     }
 
     @Transactional
-    public CommentResponse create(String authorId, String postId, CommentCreateRequest request) {
-        ensurePostExists(postId);
+    public CommentResponse create(Viewer viewer, String postId, CommentCreateRequest request) {
+        String authorId = viewer.requireUserId();
+        CommunityPost post = visiblePosts.require(postId, viewer);
         CommunityComment comment = CommunityComment.create(
-            postId, request.content(), authorId, profileService.requireNickname(authorId));
-        return CommentResponse.fromEntity(commentRepository.save(comment));
+            postId, request.content(), authorId, profileService.requireNickname(authorId), request.secret());
+        return CommentResponse.of(commentRepository.save(comment), post, viewer);
     }
 
     @Transactional
     public void delete(String userId, String commentId) {
-        CommunityComment comment = commentRepository.findById(commentId)
-            .orElseThrow(() -> new ResourceNotFoundException("CommunityComment", "id", commentId));
+        CommunityComment comment = lockedContent.comment(commentId);
         if (!comment.isAuthor(userId)) {
             throw new ForbiddenException("본인이 작성한 댓글만 삭제할 수 있습니다.");
         }
-        commentRepository.deleteById(commentId);
-    }
-
-    private void ensurePostExists(String postId) {
-        if (postRepository.findById(postId).isEmpty()) {
-            throw new ResourceNotFoundException("CommunityPost", "id", postId);
-        }
+        lockedContent.remove(ReportTarget.of(comment));
     }
 }

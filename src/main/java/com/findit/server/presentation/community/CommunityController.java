@@ -4,6 +4,7 @@ import com.findit.server.application.common.ApiResponse;
 import com.findit.server.application.community.CommunityApplicationService;
 import com.findit.server.application.community.CommunityCommentApplicationService;
 import com.findit.server.application.community.CommunityLikeApplicationService;
+import com.findit.server.application.community.CommunityReportService;
 import com.findit.server.application.community.dto.CommentCreateRequest;
 import com.findit.server.application.community.dto.LikeResponse;
 import com.findit.server.application.community.dto.CommentResponse;
@@ -11,6 +12,8 @@ import com.findit.server.application.community.dto.CommunityPostCreateRequest;
 import com.findit.server.application.community.dto.CommunityPostResponse;
 import com.findit.server.application.community.dto.CommunityPostUpdateRequest;
 import com.findit.server.application.community.dto.MyCommentResponse;
+import com.findit.server.application.community.dto.ReportCreateRequest;
+import com.findit.server.domain.user.Viewer;
 import com.findit.server.exception.UnauthorizedException;
 import io.micrometer.core.annotation.Timed;
 import io.swagger.v3.oas.annotations.Operation;
@@ -46,6 +49,7 @@ public class CommunityController {
     private final CommunityApplicationService communityService;
     private final CommunityCommentApplicationService commentService;
     private final CommunityLikeApplicationService likeService;
+    private final CommunityReportService reportService;
 
     @GetMapping
     @Operation(summary = "게시글 페이지 목록",
@@ -97,11 +101,8 @@ public class CommunityController {
     @GetMapping("/me/comments")
     @Operation(summary = "내가 쓴 댓글", description = "로그인 사용자가 작성한 댓글을 최신순(원문 제목 포함)으로 조회합니다.")
     public ResponseEntity<ApiResponse<List<MyCommentResponse>>> myComments(
-            @AuthenticationPrincipal String userId) {
-        if (userId == null) {
-            throw new UnauthorizedException("로그인이 필요합니다.");
-        }
-        return ResponseEntity.ok(ApiResponse.success(commentService.getMyComments(userId)));
+            Viewer viewer) {
+        return ResponseEntity.ok(ApiResponse.success(commentService.getMyComments(viewer)));
     }
 
     @GetMapping("/search")
@@ -113,11 +114,11 @@ public class CommunityController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "게시글 상세", description = "ID로 게시글을 조회합니다(좋아요 수/내 상태 포함).")
+    @Operation(summary = "게시글 상세", description = "ID로 게시글을 조회합니다(좋아요 수/내 상태 포함). 숨겨진 글은 작성자와 관리자가 아니면 404 입니다.")
     public ResponseEntity<ApiResponse<CommunityPostResponse>> getById(
-            @AuthenticationPrincipal String userId,
+            Viewer viewer,
             @PathVariable String id) {
-        return ResponseEntity.ok(ApiResponse.success(communityService.getById(id, userId)));
+        return ResponseEntity.ok(ApiResponse.success(communityService.getById(id, viewer)));
     }
 
     @PostMapping
@@ -135,14 +136,11 @@ public class CommunityController {
     @PutMapping("/{id}")
     @Operation(summary = "게시글 수정", description = "작성자 본인만 게시글을 수정합니다.")
     public ResponseEntity<ApiResponse<CommunityPostResponse>> update(
-            @AuthenticationPrincipal String userId,
+            Viewer viewer,
             @PathVariable String id,
             @RequestBody @Valid CommunityPostUpdateRequest request) {
-        if (userId == null) {
-            throw new UnauthorizedException("로그인이 필요합니다.");
-        }
         return ResponseEntity.ok(
-            ApiResponse.success("수정 성공", communityService.update(userId, id, request)));
+            ApiResponse.success("수정 성공", communityService.update(viewer, id, request)));
     }
 
     @DeleteMapping("/{id}")
@@ -158,22 +156,20 @@ public class CommunityController {
     }
 
     @GetMapping("/{postId}/comments")
-    @Operation(summary = "댓글 목록", description = "게시글의 댓글을 작성순으로 조회합니다.")
+    @Operation(summary = "댓글 목록", description = "게시글의 댓글을 작성순으로 조회합니다. 읽을 수 없는 비밀 댓글은 content=null, readable=false 입니다.")
     public ResponseEntity<ApiResponse<List<CommentResponse>>> getComments(
+            Viewer viewer,
             @PathVariable String postId) {
-        return ResponseEntity.ok(ApiResponse.success(commentService.getByPost(postId)));
+        return ResponseEntity.ok(ApiResponse.success(commentService.getByPost(postId, viewer)));
     }
 
     @PostMapping("/{postId}/comments")
     @Operation(summary = "댓글 작성", description = "로그인한 사용자가 댓글을 작성합니다.")
     public ResponseEntity<ApiResponse<CommentResponse>> createComment(
-            @AuthenticationPrincipal String userId,
+            Viewer viewer,
             @PathVariable String postId,
             @RequestBody @Valid CommentCreateRequest request) {
-        if (userId == null) {
-            throw new UnauthorizedException("로그인이 필요합니다.");
-        }
-        CommentResponse created = commentService.create(userId, postId, request);
+        CommentResponse created = commentService.create(viewer, postId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("작성 성공", created));
     }
 
@@ -192,22 +188,38 @@ public class CommunityController {
     @PostMapping("/{postId}/likes")
     @Operation(summary = "좋아요", description = "게시글에 좋아요(공감)합니다.")
     public ResponseEntity<ApiResponse<LikeResponse>> like(
-            @AuthenticationPrincipal String userId,
+            Viewer viewer,
             @PathVariable String postId) {
-        if (userId == null) {
-            throw new UnauthorizedException("로그인이 필요합니다.");
-        }
-        return ResponseEntity.ok(ApiResponse.success(likeService.like(userId, postId)));
+        return ResponseEntity.ok(ApiResponse.success(likeService.like(viewer, postId)));
     }
 
     @DeleteMapping("/{postId}/likes")
     @Operation(summary = "좋아요 취소", description = "게시글 좋아요를 취소합니다.")
     public ResponseEntity<ApiResponse<LikeResponse>> unlike(
-            @AuthenticationPrincipal String userId,
+            Viewer viewer,
             @PathVariable String postId) {
-        if (userId == null) {
-            throw new UnauthorizedException("로그인이 필요합니다.");
-        }
-        return ResponseEntity.ok(ApiResponse.success(likeService.unlike(userId, postId)));
+        return ResponseEntity.ok(ApiResponse.success(likeService.unlike(viewer, postId)));
+    }
+
+    @PostMapping("/{postId}/reports")
+    @Operation(summary = "게시글 신고",
+        description = "한 사람이 한 글을 한 번 신고합니다. 본인 글은 400, 이미 신고했으면 409, 없는 글은 404 입니다. "
+            + "판정되지 않은 신고가 기준 수만큼 쌓이면 글이 숨겨집니다.")
+    public ResponseEntity<ApiResponse<Void>> reportPost(
+            Viewer viewer,
+            @PathVariable String postId,
+            @RequestBody @Valid ReportCreateRequest request) {
+        reportService.reportPost(viewer, postId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("신고했습니다.", null));
+    }
+
+    @PostMapping("/comments/{commentId}/reports")
+    @Operation(summary = "댓글 신고", description = "규칙은 게시글 신고와 같습니다.")
+    public ResponseEntity<ApiResponse<Void>> reportComment(
+            Viewer viewer,
+            @PathVariable String commentId,
+            @RequestBody @Valid ReportCreateRequest request) {
+        reportService.reportComment(viewer, commentId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("신고했습니다.", null));
     }
 }
